@@ -1,4 +1,6 @@
 export interface EyeGazeRawInput {
+  lidL?: number;
+  lidR?: number;
   blinkL: number;
   blinkR: number;
   wideL: number;
@@ -11,6 +13,7 @@ export interface EyeGazeRawInput {
   lookDown: number;
   lookDownL?: number;
   lookDownR?: number;
+  blinkThreshold?: number;
   eyeSensitivity: number;
   mirror: boolean;
   petMode: boolean;
@@ -84,15 +87,17 @@ export function computeEyeAndGazeParams(input: EyeGazeRawInput): EyeGazeOutput {
   // Pet mode: per-eye lookDown & calibration floor so asymmetric camera angle doesn't skew L vs R
   const lookDownL = input.lookDownL ?? input.lookDown;
   const lookDownR = input.lookDownR ?? input.lookDown;
-  const calBlinkL = clamp(input.calibrationBlinkL ?? input.calibrationBlink ?? 0, 0, 0.28);
-  const calBlinkR = clamp(input.calibrationBlinkR ?? input.calibrationBlink ?? 0, 0, 0.28);
-
-  const blinkFloorL = clamp(0.16 + lookDownL * 0.20 + calBlinkL * 0.35, 0.16, 0.36);
-  const blinkFloorR = clamp(0.16 + lookDownR * 0.20 + calBlinkR * 0.35, 0.16, 0.36);
-  const blinkCeil = 0.58;
-
-  let adjBlinkL = remapDeadzone(input.blinkL, blinkFloorL, blinkCeil);
-  let adjBlinkR = remapDeadzone(input.blinkR, blinkFloorR, blinkCeil);
+  // Keep moderate downward squints open. A visibly open lid vetoes a false
+  // blink score, while a small measured gap still permits a rapid blink/wink.
+  function closure(score: number, down: number, baseline = 0, gap?: number) {
+    const bias = clamp(input.blinkThreshold ?? 0.24, 0.12, 0.44) - 0.24;
+    const floor = Math.max(0.24 + down * 0.18, Math.min(0.45, baseline + 0.035)) + bias;
+    const t = remapDeadzone(score, floor, Math.max(0.56 + bias, floor + 0.19));
+    const lidEvidence = gap === undefined ? 1 : 1 - remapDeadzone(gap, 0.105, 0.215);
+    return t * t * (3 - 2 * t) * lidEvidence;
+  }
+  let adjBlinkL = closure(input.blinkL, lookDownL, input.calibrationBlinkL ?? input.calibrationBlink, input.lidL);
+  let adjBlinkR = closure(input.blinkR, lookDownR, input.calibrationBlinkR ?? input.calibrationBlink, input.lidR);
 
   // Align L/R blink granularity smoothly during normal blinks & open states while preserving winks
   const diff = Math.abs(adjBlinkL - adjBlinkR);
@@ -107,8 +112,9 @@ export function computeEyeAndGazeParams(input: EyeGazeRawInput): EyeGazeOutput {
     adjBlinkR = lerp(adjBlinkR, targetBlink, syncStrength);
   }
 
-  const rawEyeOpenL = clamp(1 - adjBlinkL * 1.15 * eyeSens + input.wideL * 0.34, 0, 1.2);
-  const rawEyeOpenR = clamp(1 - adjBlinkR * 1.15 * eyeSens + input.wideR * 0.34, 0, 1.2);
+  // Pupil sensitivity must not amplify a partial squint into a full closure.
+  const rawEyeOpenL = (1 - adjBlinkL) * (1 + input.wideL * 0.12);
+  const rawEyeOpenR = (1 - adjBlinkR) * (1 + input.wideR * 0.12);
 
   // Gaze centering: lift default top-webcam downward pitch unless user explicitly calibrated posture
   const centeredGazeX =
@@ -135,4 +141,18 @@ export function computeEyeAndGazeParams(input: EyeGazeRawInput): EyeGazeOutput {
     rawGazeX,
     rawGazeY,
   };
+}
+
+/** Lid gap / corner distance, corrected for normalized coordinates on a 4:3 input.
+ * Using distances instead of y differences also works when the head is tilted.
+ */
+export function measureLids(points: readonly { x: number; y: number }[]) {
+  const distance = (a: number, b: number) =>
+    Math.hypot((points[a].x - points[b].x) * 4 / 3, points[a].y - points[b].y);
+  const ratio = (outer: number, inner: number, top: number, bottom: number) => {
+    const width = distance(outer, inner);
+    return width > 0.025 ? distance(top, bottom) / width : undefined;
+  };
+  if (points.length < 387) return {};
+  return { lidL: ratio(263, 362, 386, 374), lidR: ratio(33, 133, 159, 145) };
 }

@@ -1,0 +1,89 @@
+@import 'pet-theme.css';
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; user-select: none }
+header, footer, nav, .row, .title, .commands, .confirm, .clock, .clients {
+  display: flex; align-items: center; gap: 8px;
+}
+header { min-height: 52px; padding: 12px 14px 8px 20px; -webkit-app-region: drag }
+header button { -webkit-app-region: no-drag }
+h1 { font-size: 16px; margin: 0; font-weight: 600; flex: 1 }
+button, input, select { font: inherit; cursor: pointer; color: inherit; margin: 0 }
+button { background: none; border: 0; padding: 6px 11px; border-radius: 6px; white-space: nowrap }
+button:hover, .row:hover { background: var(--hover) }
+button:active { background: var(--selected) }
+button:disabled, input:disabled { opacity: .5; cursor: default }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+#reset { font-size: 13px; color: var(--muted) }
+#reset:hover { color: var(--ink) }
+nav { padding: 5px 14px 12px; border-bottom: 1px solid var(--line); gap: 3px }
+nav button { flex: 1; padding: 5px 0; color: var(--muted) }
+nav button:hover { color: var(--ink) }
+nav button[aria-pressed=true] { background: var(--selected); color: var(--ink); font-weight: 600 }
+main { flex: 1; padding: 9px 12px; overflow: auto; scrollbar-width: thin }
+.row { padding: 11px 10px; justify-content: space-between; cursor: pointer; border-radius: 6px; gap: 18px }
+.range { display: block; padding: 8px 10px }
+.title { justify-content: space-between }
+small, footer, .note { color: var(--muted); font-size: 12.5px; line-height: 1.6 }
+small { display: block; margin-top: 3px }
+output, #score { font-size: 13px; color: var(--accent); font-variant-numeric: tabular-nums }
+input { accent-color: var(--accent) }
+input[type=range] { width: 100%; display: block; margin: 8px 0 2px; height: 16px; appearance: none; background: none }
+input[type=range]::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 4px;
+  background: linear-gradient(to right, var(--accent) var(--fill), var(--line) var(--fill));
+}
+input[type=range]::-webkit-slider-thumb {
+  appearance: none; width: 14px; height: 14px; margin-top: -5px;
+  background: var(--accent); border-radius: 50%;
+}
+input[type=range]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent) }
+
+input[type=checkbox] { flex: none; width: 17px; height: 17px; margin-right: 2px }
+select, #close, .clients button, .commands button {
+  background: var(--hover); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px;
+}
+select { min-width: 122px }
+select:hover, #close:hover, .clients button:hover, .commands button:hover { background: var(--selected) }
+.note { margin: 7px 10px 12px; padding: 12px 0 0; border-top: 1px solid var(--line) }
+main > small, main > strong { margin-inline: 10px }
+main > strong { display: block; margin-top: 20px; font-size: 14px; font-weight: 600 }
+.clients { margin: 12px 10px 18px }
+.clients button { flex: 1; font-size: 13px }
+.summary { margin: 0 10px 4px; padding: 9px 0 14px; border-bottom: 1px solid var(--line) }
+.summary strong { font-size: 15px; font-weight: 600 }
+progress { width: 100%; height: 5px; display: block; margin: 10px 0; appearance: none }
+progress::-webkit-progress-bar { background: var(--line); border-radius: 5px }
+progress::-webkit-progress-value { background: var(--accent); border-radius: 5px }
+.clear, .danger { color: var(--danger); font-size: 13px }
+.confirm { padding-left: 10px }
+.confirm small { margin-right: auto }
+.clock { justify-content: space-between; min-height: 90px }
+#time { font-size: 31px; line-height: 1.2; font-variant-numeric: tabular-nums }
+#primary { color: var(--accent) }
+footer { border-top: 1px solid var(--line); justify-content: space-between; padding: 10px 20px }
+#close { color: var(--ink); padding: 5px 21px; font-size: 14px }
+.memory { padding:10px; line-height:1.7 }
+.memory strong { font-size:16px }
+.memory form, #memories > div { display:flex; align-items:center; gap:8px; margin:10px 0 }
+.memory input { min-width:0; flex:1; border:1px solid var(--line); border-radius:10px; background:var(--ground); padding:8px 10px; cursor:text }
+.memory form button { background:var(--accent); color:var(--base); border-radius:10px }
+#memories { padding:5px 0 12px; border-bottom:1px solid var(--line); margin-bottom:10px }
+#memories span { flex:1; overflow-wrap:anywhere; user-select:text }
+#memories button { color:var(--muted); font-size:13px }
+.memory .danger { margin-bottom:6px }
+.memory-title { display:flex; align-items:center; justify-content:space-between }
+.memory-title small { font-variant-numeric:tabular-nums }
+#memories > div { margin:0; padding:9px 0; border-bottom:1px solid var(--line); gap:4px }
+#memories > div:last-of-type { border-bottom:none }
+#memories > div small { margin-right:5px; font-size:11.5px; color:var(--accent); background:var(--hover); padding:2px 7px; border-radius:6px; white-space:nowrap }
+#memories button { margin:0; padding:5px 6px }
+#memories button.danger { color:var(--danger) }
+.memory #cancelEdit { color:var(--muted); background:transparent }
+#filter { display:block; width:100%; padding:5px 10px; font-size:13px; background:transparent }
+
+#musicSignal { margin:0 10px 5px; align-items:center; display:flex; gap:14px }
+#musicSignal small { color:var(--accent); font-variant-numeric:tabular-nums; min-width:144px; margin:0 }
+#musicSignal progress { margin:0; flex:1 }
+#musicSignal progress::-webkit-progress-value { transition:width .16s linear }
+input[type=range]:disabled { opacity:.4; cursor:default }

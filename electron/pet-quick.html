@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'">
+<title>桌宠快捷操作</title>
+<link rel="stylesheet" href="pet-quick.css">
+<body>
+<header><span class="handle"></span><strong>快捷操作</strong><button id="lock" class="top-action" title="开启点击穿透（鼠标经过自动半透明，可在托盘解锁）">穿透</button><button id="settings" class="top-action" title="打开桌宠设置">设置</button><button id="dismiss" aria-label="关闭">×</button></header>
+<main>
+  <div class="line">
+    <div id="outfits" class="switch" role="group" aria-label="装扮"></div>
+    <div id="framing" class="switch" role="group" aria-label="取景">
+      <button id="half">半身</button><button id="full">全身</button>
+    </div>
+  </div>
+  <section>
+    <div class="line"><strong>工作联动</strong><label id="filter"><input type="checkbox" id="attention">只在需要我时提醒</label></div>
+    <div id="tasks"></div>
+    <div class="off" id="off"><span>开启后可查看 Codex 和 AGY 的进度</span><button id="enable">开启联动</button></div>
+  </section>
+  <section>
+    <div class="line"><strong id="timer">专注</strong><small id="hint"></small></div>
+    <div class="switch" id="duration" role="group" aria-label="专注时长"></div>
+    <div id="running" class="line" hidden><time id="clock"></time><button id="pause"></button><button id="stop">结束本轮</button></div>
+    <div class="actions"><button id="start">开始专注</button><button id="water">10 分钟后提醒喝水</button></div>
+  </section>
+</main>
+</body>
+</html>

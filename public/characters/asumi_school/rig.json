@@ -1,0 +1,1001 @@
+{
+  "schema": 2,
+  "modelName": "锦明日海 · 校服",
+  "version": "1.0.0-school",
+  "headPivot": [
+    432,
+    353
+  ],
+  "neckPivot": [
+    432,
+    392
+  ],
+  "eyeLCenter": [
+    482,
+    255.5
+  ],
+  "eyeRCenter": [
+    382,
+    255.5
+  ],
+  "mouthCenter": [
+    432,
+    322.5
+  ],
+  "bust": {
+    "left": [
+      471,
+      520
+    ],
+    "right": [
+      393,
+      520
+    ],
+    "radius": [
+      42,
+      42
+    ],
+    "amount": 0.25
+  },
+  "canvasWidth": 864,
+  "canvasHeight": 1792,
+  "parts": [
+    {
+      "id": "back_hair",
+      "name": "Back Hair",
+      "nameZh": "后发（三段摆锤）",
+      "group": "hair",
+      "zIndex": 0,
+      "pivot": [
+        432,
+        201.6
+      ],
+      "meshCols": 16,
+      "meshRows": 14,
+      "src": "./characters/asumi_school/parts/back_hair.png",
+      "bounds": {
+        "x": 262,
+        "y": 51,
+        "w": 345,
+        "h": 348
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "leg_pair",
+      "name": "Legs and Shoes",
+      "nameZh": "连裤袜与皮鞋",
+      "group": "body",
+      "zIndex": 1,
+      "pivot": [
+        432,
+        860
+      ],
+      "meshCols": 14,
+      "meshRows": 28,
+      "src": "./characters/asumi_school/parts/leg_pair.png",
+      "bounds": {
+        "x": 276,
+        "y": 832,
+        "w": 312,
+        "h": 934
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "arm_R",
+      "name": "Right Arm & Sleeve",
+      "nameZh": "右臂与衬衫袖",
+      "group": "body",
+      "zIndex": 2,
+      "pivot": [
+        324,
+        432
+      ],
+      "meshCols": 10,
+      "meshRows": 14,
+      "src": "./characters/asumi_school/parts/arm_R.png",
+      "bounds": {
+        "x": 119,
+        "y": 376,
+        "w": 240,
+        "h": 522
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "arm_L",
+      "name": "Left Arm & Sleeve",
+      "nameZh": "左臂与衬衫袖",
+      "group": "body",
+      "zIndex": 3,
+      "pivot": [
+        540,
+        432
+      ],
+      "meshCols": 10,
+      "meshRows": 14,
+      "src": "./characters/asumi_school/parts/arm_L.png",
+      "bounds": {
+        "x": 506,
+        "y": 376,
+        "w": 239,
+        "h": 522
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "body_inner",
+      "name": "Blouse",
+      "nameZh": "白色衬衫",
+      "group": "body",
+      "zIndex": 4,
+      "pivot": [
+        432,
+        518.4
+      ],
+      "meshCols": 16,
+      "meshRows": 36,
+      "src": "./characters/asumi_school/parts/body_inner.png",
+      "bounds": {
+        "x": 276,
+        "y": 313,
+        "w": 312,
+        "h": 576
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "neck_shadow",
+      "name": "Neck Shadow",
+      "nameZh": "下颌颈部阴影",
+      "group": "body",
+      "zIndex": 5,
+      "pivot": [
+        432,
+        357.1
+      ],
+      "meshCols": 6,
+      "meshRows": 4,
+      "src": "./characters/asumi_school/parts/neck_shadow.png",
+      "bounds": {
+        "x": 401,
+        "y": 336,
+        "w": 62,
+        "h": 40
+      },
+      "visible": true,
+      "opacity": 1,
+      "clipBy": "body_inner"
+    },
+    {
+      "id": "skirt_pleated",
+      "name": "Pleated Skirt",
+      "nameZh": "校服百褶裙",
+      "group": "body",
+      "zIndex": 6,
+      "pivot": [
+        432,
+        622.1
+      ],
+      "meshCols": 16,
+      "meshRows": 14,
+      "src": "./characters/asumi_school/parts/skirt_pleated.png",
+      "bounds": {
+        "x": 170,
+        "y": 631,
+        "w": 519,
+        "h": 372
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "collar_bow",
+      "name": "School Ribbon",
+      "nameZh": "红色领结",
+      "group": "accessory",
+      "zIndex": 7,
+      "pivot": [
+        432,
+        403.2
+      ],
+      "meshCols": 10,
+      "meshRows": 8,
+      "src": "./characters/asumi_school/parts/collar_bow.png",
+      "bounds": {
+        "x": 364,
+        "y": 352,
+        "w": 136,
+        "h": 121
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "jacket_torso",
+      "name": "School Vest",
+      "nameZh": "校服马甲与腰带",
+      "group": "body",
+      "zIndex": 8,
+      "pivot": [
+        432,
+        414.7
+      ],
+      "meshCols": 16,
+      "meshRows": 22,
+      "src": "./characters/asumi_school/parts/jacket_torso.png",
+      "bounds": {
+        "x": 277,
+        "y": 363,
+        "w": 309,
+        "h": 539
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "ear_R",
+      "name": "Right Ear",
+      "nameZh": "右耳",
+      "group": "head",
+      "zIndex": 9,
+      "pivot": [
+        337.8,
+        268.4
+      ],
+      "meshCols": 4,
+      "meshRows": 4,
+      "src": "./characters/asumi_school/parts/ear_R.png",
+      "bounds": {
+        "x": 318,
+        "y": 239,
+        "w": 40,
+        "h": 58
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "ear_L",
+      "name": "Left Ear",
+      "nameZh": "左耳",
+      "group": "head",
+      "zIndex": 10,
+      "pivot": [
+        526.2,
+        268.4
+      ],
+      "meshCols": 4,
+      "meshRows": 4,
+      "src": "./characters/asumi_school/parts/ear_L.png",
+      "bounds": {
+        "x": 506,
+        "y": 239,
+        "w": 40,
+        "h": 58
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "face_base",
+      "name": "Clean Face Base",
+      "nameZh": "无五官面部基底",
+      "group": "head",
+      "zIndex": 11,
+      "pivot": [
+        432,
+        351.4
+      ],
+      "meshCols": 14,
+      "meshRows": 14,
+      "src": "./characters/asumi_school/parts/face_base.png",
+      "bounds": {
+        "x": 321,
+        "y": 78,
+        "w": 222,
+        "h": 284
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "nose",
+      "name": "Nose",
+      "nameZh": "鼻尖高视差层",
+      "group": "face",
+      "zIndex": 12,
+      "pivot": [
+        432,
+        283.4
+      ],
+      "meshCols": 2,
+      "meshRows": 2,
+      "src": "./characters/asumi_school/parts/nose.png",
+      "bounds": {
+        "x": 421,
+        "y": 271,
+        "w": 20,
+        "h": 23
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "eye_R_sclera",
+      "name": "Right Eye Sclera",
+      "nameZh": "右眼白（遮罩）",
+      "group": "face",
+      "zIndex": 13,
+      "pivot": [
+        381.9,
+        255.7
+      ],
+      "meshCols": 8,
+      "meshRows": 4,
+      "src": "./characters/asumi_school/parts/eye_R_sclera.png",
+      "bounds": {
+        "x": 350,
+        "y": 231,
+        "w": 61,
+        "h": 50
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "eye_L_sclera",
+      "name": "Left Eye Sclera",
+      "nameZh": "左眼白（遮罩）",
+      "group": "face",
+      "zIndex": 14,
+      "pivot": [
+        482.1,
+        255.7
+      ],
+      "meshCols": 8,
+      "meshRows": 4,
+      "src": "./characters/asumi_school/parts/eye_L_sclera.png",
+      "bounds": {
+        "x": 453,
+        "y": 231,
+        "w": 61,
+        "h": 50
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "eye_R_iris",
+      "name": "Right Iris",
+      "nameZh": "右翡翠渐变虹膜",
+      "group": "face",
+      "zIndex": 15,
+      "pivot": [
+        381.9,
+        255.7
+      ],
+      "meshCols": 6,
+      "meshRows": 6,
+      "src": "./characters/asumi_school/parts/eye_R_iris.png",
+      "bounds": {
+        "x": 356,
+        "y": 230,
+        "w": 53,
+        "h": 52
+      },
+      "visible": true,
+      "opacity": 1,
+      "clipBy": "eye_R_sclera"
+    },
+    {
+      "id": "eye_L_iris",
+      "name": "Left Iris",
+      "nameZh": "左翡翠渐变虹膜",
+      "group": "face",
+      "zIndex": 16,
+      "pivot": [
+        482.1,
+        255.7
+      ],
+      "meshCols": 6,
+      "meshRows": 6,
+      "src": "./characters/asumi_school/parts/eye_L_iris.png",
+      "bounds": {
+        "x": 456,
+        "y": 230,
+        "w": 53,
+        "h": 52
+      },
+      "visible": true,
+      "opacity": 1,
+      "clipBy": "eye_L_sclera"
+    },
+    {
+      "id": "eye_R_highlight_sub",
+      "name": "Right Eye Sub Highlight",
+      "nameZh": "右眼次高光",
+      "group": "face",
+      "zIndex": 17,
+      "pivot": [
+        381.9,
+        255.7
+      ],
+      "meshCols": 4,
+      "meshRows": 4,
+      "src": "./characters/asumi_school/parts/eye_R_highlight_sub.png",
+      "bounds": {
+        "x": 381,
+        "y": 240,
+        "w": 19,
+        "h": 19
+      },
+      "visible": true,
+      "opacity": 1,
+      "clipBy": "eye_R_sclera"
+    },
+    {
+      "id": "eye_L_highlight_sub",
+      "name": "Left Eye Sub Highlight",
+      "nameZh": "左眼次高光",
+      "group": "face",
+      "zIndex": 18,
+      "pivot": [
+        482.1,
+        255.7
+      ],
+      "meshCols": 4,
+      "meshRows": 4,
+      "src": "./characters/asumi_school/parts/eye_L_highlight_sub.png",
+      "bounds": {
+        "x": 481,
+        "y": 240,
+        "w": 19,
+        "h": 19
+      },
+      "visible": true,
+      "opacity": 1,
+      "clipBy": "eye_L_sclera"
+    },
+    {
+      "id": "eye_R_highlight_main",
+      "name": "Right Eye Main Highlight",
+      "nameZh": "右眼主高光",
+      "group": "face",
+      "zIndex": 19,
+      "pivot": [
+        381.9,
+        255.7
+      ],
+      "meshCols": 4,
+      "meshRows": 4,
+      "src": "./characters/asumi_school/parts/eye_R_highlight_main.png",
+      "bounds": {
+        "x": 356,
+        "y": 246,
+        "w": 21,
+        "h": 27
+      },
+      "visible": true,
+      "opacity": 1,
+      "clipBy": "eye_R_sclera"
+    },
+    {
+      "id": "eye_L_highlight_main",
+      "name": "Left Eye Main Highlight",
+      "nameZh": "左眼主高光",
+      "group": "face",
+      "zIndex": 20,
+      "pivot": [
+        482.1,
+        255.7
+      ],
+      "meshCols": 4,
+      "meshRows": 4,
+      "src": "./characters/asumi_school/parts/eye_L_highlight_main.png",
+      "bounds": {
+        "x": 456,
+        "y": 245,
+        "w": 21,
+        "h": 28
+      },
+      "visible": true,
+      "opacity": 1,
+      "clipBy": "eye_L_sclera"
+    },
+    {
+      "id": "eye_R_starry",
+      "name": "Right Starry Overlay",
+      "nameZh": "右眼星星高光",
+      "group": "face",
+      "zIndex": 21,
+      "pivot": [
+        381.9,
+        255.7
+      ],
+      "meshCols": 4,
+      "meshRows": 4,
+      "src": "./characters/asumi_school/parts/eye_R_starry.png",
+      "bounds": {
+        "x": 367,
+        "y": 238,
+        "w": 33,
+        "h": 33
+      },
+      "visible": true,
+      "opacity": 1,
+      "clipBy": "eye_R_sclera"
+    },
+    {
+      "id": "eye_L_starry",
+      "name": "Left Starry Overlay",
+      "nameZh": "左眼星星高光",
+      "group": "face",
+      "zIndex": 22,
+      "pivot": [
+        482.1,
+        255.7
+      ],
+      "meshCols": 4,
+      "meshRows": 4,
+      "src": "./characters/asumi_school/parts/eye_L_starry.png",
+      "bounds": {
+        "x": 467,
+        "y": 238,
+        "w": 33,
+        "h": 33
+      },
+      "visible": true,
+      "opacity": 1,
+      "clipBy": "eye_L_sclera"
+    },
+    {
+      "id": "eye_R_lashes_lower",
+      "name": "Right Lower Lashes",
+      "nameZh": "右下睫毛",
+      "group": "face",
+      "zIndex": 23,
+      "pivot": [
+        381.9,
+        273
+      ],
+      "meshCols": 6,
+      "meshRows": 2,
+      "src": "./characters/asumi_school/parts/eye_R_lashes_lower.png",
+      "bounds": {
+        "x": 359,
+        "y": 263,
+        "w": 47,
+        "h": 24
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "eye_L_lashes_lower",
+      "name": "Left Lower Lashes",
+      "nameZh": "左下睫毛",
+      "group": "face",
+      "zIndex": 24,
+      "pivot": [
+        482.1,
+        273
+      ],
+      "meshCols": 6,
+      "meshRows": 2,
+      "src": "./characters/asumi_school/parts/eye_L_lashes_lower.png",
+      "bounds": {
+        "x": 457,
+        "y": 263,
+        "w": 49,
+        "h": 24
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "eye_R_lashes_upper",
+      "name": "Right Upper Lashes",
+      "nameZh": "右上睫毛",
+      "group": "face",
+      "zIndex": 25,
+      "pivot": [
+        381.9,
+        244.2
+      ],
+      "meshCols": 8,
+      "meshRows": 4,
+      "src": "./characters/asumi_school/parts/eye_R_lashes_upper.png",
+      "bounds": {
+        "x": 336,
+        "y": 221,
+        "w": 81,
+        "h": 42
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "eye_L_lashes_upper",
+      "name": "Left Upper Lashes",
+      "nameZh": "左上睫毛",
+      "group": "face",
+      "zIndex": 26,
+      "pivot": [
+        482.1,
+        244.2
+      ],
+      "meshCols": 8,
+      "meshRows": 4,
+      "src": "./characters/asumi_school/parts/eye_L_lashes_upper.png",
+      "bounds": {
+        "x": 446,
+        "y": 221,
+        "w": 83,
+        "h": 41
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "eye_R_crease",
+      "name": "Right Eyelid Crease",
+      "nameZh": "右双眼皮褶",
+      "group": "face",
+      "zIndex": 27,
+      "pivot": [
+        381.9,
+        229.2
+      ],
+      "meshCols": 6,
+      "meshRows": 2,
+      "src": "./characters/asumi_school/parts/eye_R_crease.png",
+      "bounds": {
+        "x": 352,
+        "y": 217,
+        "w": 61,
+        "h": 21
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "eye_L_crease",
+      "name": "Left Eyelid Crease",
+      "nameZh": "左双眼皮褶",
+      "group": "face",
+      "zIndex": 28,
+      "pivot": [
+        482.1,
+        229.2
+      ],
+      "meshCols": 6,
+      "meshRows": 2,
+      "src": "./characters/asumi_school/parts/eye_L_crease.png",
+      "bounds": {
+        "x": 452,
+        "y": 216,
+        "w": 61,
+        "h": 22
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "eye_R_closed",
+      "name": "Right Closed Eye",
+      "nameZh": "右闭眼笑弧",
+      "group": "face",
+      "zIndex": 29,
+      "pivot": [
+        381.9,
+        255.7
+      ],
+      "meshCols": 8,
+      "meshRows": 4,
+      "src": "./characters/asumi_school/parts/eye_R_closed.png",
+      "bounds": {
+        "x": 349,
+        "y": 239,
+        "w": 64,
+        "h": 29
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "eye_L_closed",
+      "name": "Left Closed Eye",
+      "nameZh": "左闭眼笑弧",
+      "group": "face",
+      "zIndex": 30,
+      "pivot": [
+        482.1,
+        255.7
+      ],
+      "meshCols": 8,
+      "meshRows": 4,
+      "src": "./characters/asumi_school/parts/eye_L_closed.png",
+      "bounds": {
+        "x": 451,
+        "y": 239,
+        "w": 64,
+        "h": 29
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "mouth_cavity",
+      "name": "Mouth Cavity",
+      "nameZh": "口腔内部（遮罩）",
+      "group": "face",
+      "zIndex": 31,
+      "pivot": [
+        432,
+        322.6
+      ],
+      "meshCols": 8,
+      "meshRows": 6,
+      "src": "./characters/asumi_school/parts/mouth_cavity.png",
+      "bounds": {
+        "x": 412,
+        "y": 311,
+        "w": 40,
+        "h": 29
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "mouth_tongue",
+      "name": "Mouth Tongue",
+      "nameZh": "舌头",
+      "group": "face",
+      "zIndex": 32,
+      "pivot": [
+        432,
+        329.5
+      ],
+      "meshCols": 6,
+      "meshRows": 4,
+      "src": "./characters/asumi_school/parts/mouth_tongue.png",
+      "bounds": {
+        "x": 415,
+        "y": 316,
+        "w": 34,
+        "h": 26
+      },
+      "visible": true,
+      "opacity": 1,
+      "clipBy": "mouth_cavity"
+    },
+    {
+      "id": "mouth_teeth",
+      "name": "Upper Teeth",
+      "nameZh": "上排贝齿",
+      "group": "face",
+      "zIndex": 33,
+      "pivot": [
+        432,
+        318
+      ],
+      "meshCols": 6,
+      "meshRows": 2,
+      "src": "./characters/asumi_school/parts/mouth_teeth.png",
+      "bounds": {
+        "x": 415,
+        "y": 309,
+        "w": 34,
+        "h": 22
+      },
+      "visible": true,
+      "opacity": 1,
+      "clipBy": "mouth_cavity"
+    },
+    {
+      "id": "mouth_lip_open",
+      "name": "Open Mouth Lips",
+      "nameZh": "张嘴唇线",
+      "group": "face",
+      "zIndex": 34,
+      "pivot": [
+        432,
+        322.6
+      ],
+      "meshCols": 8,
+      "meshRows": 6,
+      "src": "./characters/asumi_school/parts/mouth_lip_open.png",
+      "bounds": {
+        "x": 412,
+        "y": 310,
+        "w": 40,
+        "h": 31
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "mouth_pout",
+      "name": "Pout O/U Mouth",
+      "nameZh": "嘟嘴 O/U 口型",
+      "group": "face",
+      "zIndex": 35,
+      "pivot": [
+        432,
+        322.6
+      ],
+      "meshCols": 6,
+      "meshRows": 6,
+      "src": "./characters/asumi_school/parts/mouth_pout.png",
+      "bounds": {
+        "x": 418,
+        "y": 310,
+        "w": 28,
+        "h": 28
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "mouth_closed",
+      "name": "Closed Smile Mouth",
+      "nameZh": "闭合微笑唇线",
+      "group": "face",
+      "zIndex": 36,
+      "pivot": [
+        432,
+        322.6
+      ],
+      "meshCols": 8,
+      "meshRows": 4,
+      "src": "./characters/asumi_school/parts/mouth_closed.png",
+      "bounds": {
+        "x": 411,
+        "y": 304,
+        "w": 41,
+        "h": 27
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "brow_R",
+      "name": "Right Eyebrow",
+      "nameZh": "右眉（透眉）",
+      "group": "face",
+      "zIndex": 37,
+      "pivot": [
+        381.9,
+        202.8
+      ],
+      "meshCols": 8,
+      "meshRows": 2,
+      "src": "./characters/asumi_school/parts/brow_R.png",
+      "bounds": {
+        "x": 338,
+        "y": 185,
+        "w": 80,
+        "h": 36
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "brow_L",
+      "name": "Left Eyebrow",
+      "nameZh": "左眉（透眉）",
+      "group": "face",
+      "zIndex": 38,
+      "pivot": [
+        482.1,
+        202.8
+      ],
+      "meshCols": 8,
+      "meshRows": 2,
+      "src": "./characters/asumi_school/parts/brow_L.png",
+      "bounds": {
+        "x": 443,
+        "y": 183,
+        "w": 83,
+        "h": 37
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "headdress_cat",
+      "name": "Cat Ear Headphones",
+      "nameZh": "猫耳耳机与侧结",
+      "group": "accessory",
+      "zIndex": 39,
+      "pivot": [
+        432,
+        115.2
+      ],
+      "meshCols": 16,
+      "meshRows": 14,
+      "src": "./characters/asumi_school/parts/headdress_cat.png",
+      "bounds": {
+        "x": 303,
+        "y": 42,
+        "w": 313,
+        "h": 278
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "hair_side_R",
+      "name": "Right Side Lock",
+      "nameZh": "右长鬓发（三段摆锤）",
+      "group": "hair",
+      "zIndex": 40,
+      "pivot": [
+        345.6,
+        224.6
+      ],
+      "meshCols": 10,
+      "meshRows": 14,
+      "src": "./characters/asumi_school/parts/hair_side_R.png",
+      "bounds": {
+        "x": 306,
+        "y": 188,
+        "w": 85,
+        "h": 329
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "hair_side_L",
+      "name": "Left Side Lock",
+      "nameZh": "左长鬓发（三段摆锤）",
+      "group": "hair",
+      "zIndex": 41,
+      "pivot": [
+        518.4,
+        224.6
+      ],
+      "meshCols": 10,
+      "meshRows": 14,
+      "src": "./characters/asumi_school/parts/hair_side_L.png",
+      "bounds": {
+        "x": 480,
+        "y": 188,
+        "w": 82,
+        "h": 334
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "hair_bangs",
+      "name": "Front Bangs & Crown",
+      "nameZh": "前刘海与顶发",
+      "group": "hair",
+      "zIndex": 42,
+      "pivot": [
+        432,
+        115.2
+      ],
+      "meshCols": 14,
+      "meshRows": 12,
+      "src": "./characters/asumi_school/parts/hair_bangs.png",
+      "bounds": {
+        "x": 306,
+        "y": 48,
+        "w": 260,
+        "h": 224
+      },
+      "visible": true,
+      "opacity": 1
+    }
+  ]
+}

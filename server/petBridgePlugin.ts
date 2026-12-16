@@ -89,14 +89,27 @@ export function petBridgePlugin(): Plugin {
           const env = { ...process.env };
           delete env.ELECTRON_RUN_AS_NODE;
 
+          const electronArgs = [
+            ELECTRON_ENTRY,
+            `--url=${petUrl.toString()}`,
+            `--origin=${devOrigin}`,
+            `--character=${characterId || 'asumi'}`,
+          ];
+          if (process.platform === 'linux' && process.env.WAYLAND_DISPLAY) {
+            electronArgs.unshift(
+              '--ozone-platform=wayland',
+              '--enable-features=UseOzonePlatform',
+              '--enable-transparent-visuals',
+              '--enable-gpu-rasterization',
+              '--enable-zero-copy',
+              '--ignore-gpu-blocklist',
+              '--class=asumi-desktop-pet'
+            );
+          }
+
           const proc = spawn(
             electronBin,
-            [
-              ELECTRON_ENTRY,
-              `--url=${petUrl.toString()}`,
-              `--origin=${devOrigin}`,
-              `--character=${characterId || 'langcore'}`,
-            ],
+            electronArgs,
             {
               cwd: PROJECT_ROOT,
               env,

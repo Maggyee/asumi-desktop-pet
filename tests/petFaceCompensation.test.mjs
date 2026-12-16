@@ -168,3 +168,24 @@ test('studio default mode (petMode=false) preserves original linear blink and ga
   assert.ok(studio.eyeLOpen < 0.5, `expected original Studio linear sensitivity, got ${studio.eyeLOpen}`);
   assert.ok(studio.gazeY < -0.6, `expected original Studio raw downward gaze, got ${studio.gazeY}`);
 });
+
+test('measured open lids veto false blink scores, including high gaze sensitivity', async () => {
+  const { computeEyeAndGazeParams, measureLids } = await import('../src/engine/petFaceCompensation.ts');
+  const points = Array.from({ length: 478 }, () => ({ x: 0, y: 0 }));
+  points[263].x = points[33].x = 0.09;
+  points[374].y = 0.033;
+  points[145].y = 0.007;
+  const lids = measureLids(points);
+  const probe = {
+    ...lids, blinkL: 0.63, blinkR: 0.72, wideL: 0, wideR: 0,
+    lookOutL: 0, lookInL: 0, lookOutR: 0, lookInR: 0,
+    lookUp: 0, lookDown: 0.5, eyeSensitivity: 1.8, mirror: false, petMode: true,
+  };
+  const result = computeEyeAndGazeParams(probe);
+  assert.ok(result.eyeLOpen > 0.98 && result.eyeROpen < 0.02);
+  const mirrored = computeEyeAndGazeParams({ ...probe, mirror: true });
+  assert.equal(mirrored.eyeLOpen, result.eyeROpen);
+  assert.equal(mirrored.eyeROpen, result.eyeLOpen);
+  const squint = computeEyeAndGazeParams({ ...probe, lidL: undefined, blinkL: 0.37, blinkR: 0.36 });
+  assert.ok(squint.eyeLOpen > 0.9 && squint.eyeROpen > 0.9);
+});

@@ -4,12 +4,14 @@ import {
   type Live2DPartMeta,
   type ParamId,
   type ParamValues,
+  type MusicOffsets,
   type PartRect,
   type RenderOptions,
   type RigManifest,
 } from '../types/live2d';
 import type { RigBustConfig, EyeGazeConfig } from '../characters/types';
 import { resolveCanvasPixelCoords } from '../types/petBridge';
+import { easeHairTravel, hairDrapeWeight } from './hairDrape';
 import { evalBezierPath1D, evalCubicWarpDeltaInto } from './bezierWarp';
 import {
   computeClosedEyeOpacity,
@@ -825,6 +827,10 @@ export class Live2DWebGLRenderer {
   private fBy = 0;
   private fBzRad = 0;
   private fBreath = 0;
+  private shiftX = 0;
+  private shiftY = 0;
+  private elbowL = 0;
+  private elbowR = 0;
   private fBodyPivotX = 0;
   private fBodyPivotY = 0;
   private fNeckBase0X = 0;
@@ -1484,6 +1490,22 @@ export class Live2DWebGLRenderer {
     const uwRoll = 0.32 + 0.68 * uw;
     const rollTheta = this.fBzRad * 0.52 * (uwRoll < 1 ? uwRoll : 1);
     this.rotate2DInPlace(nx, ny, this.fBodyPivotX, this.fBodyPivotY, rollTheta);
+    // The existing shin blend below keeps feet planted. Move the shared
+    // shoulder and neck pivots with the torso, including the touch transform.
+    this.tmpX += this.shiftX;
+    this.tmpY += this.shiftY;
+  }
+
+  // Inverse of the face plane for hit regions, using the last rendered pose.
+  public unprojectHead(x: number, y: number) {
+    const dx = x - this.fLiveHeadPivotX;
+    const dy = y - this.fLiveHeadPivotY;
+    const rx = (dx * this.fCosHeadRoll + dy * this.fSinHeadRoll) / (1 - Math.abs(this.fAx) * 0.05);
+    return {
+      x: this.fHeadBase0X + rx - this.fAx * 14.5 * 0.45,
+      y: this.fHeadBase0Y - dx * this.fSinHeadRoll + dy * this.fCosHeadRoll +
+        this.fAy * 10.5 * 0.38 + (rx / 180) ** 2 * this.fAy * 2.2 * 0.45,
+    };
   }
 
   private applyHeadTransformInPlace(
@@ -1553,7 +1575,8 @@ export class Live2DWebGLRenderer {
     this.fBreath = p.ParamBreath;
 
     this.fBodyPivotX = W * 0.5;
-    this.fBodyPivotY = H * 0.88;
+    // Adding calves below the old framing must not double the neck's roll radius.
+    this.fBodyPivotY = Math.min(H, this.renderConfig.portraitHeight ?? H) * 0.88;
     this.fNeckBase0X = anchors.neckBase0X;
     this.fNeckBase0Y = anchors.neckBase0Y;
     this.fNeckCollarY = anchors.neckBase0Y + 8;
@@ -1603,14 +1626,12 @@ export class Live2DWebGLRenderer {
     this.fMouthX = Math.max(-1, Math.min(1, p.ParamMouthX));
     this.fCheekPuff = Math.max(0, Math.min(1, p.ParamCheekPuff));
 
-    this.fClosedFactorL = Math.max(
-      this.fOpenL < 0.32 ? (0.32 - this.fOpenL) / 0.32 : 0,
-      this.fSmileL > 0.76 && this.fOpenL < 0.45 ? (this.fSmileL - 0.76) / 0.24 : 0
-    );
-    this.fClosedFactorR = Math.max(
-      this.fOpenR < 0.32 ? (0.32 - this.fOpenR) / 0.32 : 0,
-      this.fSmileR > 0.76 && this.fOpenR < 0.45 ? (this.fSmileR - 0.76) / 0.24 : 0
-    );
+    // A smile raises the lower lid continuously. Avoid a hard overlay switch
+    // when a partially open smiling eye crosses the old 0.45 threshold.
+    const closeL = 0.32 + Math.max(0, this.fSmileL - 0.76) * 0.4;
+    const closeR = 0.32 + Math.max(0, this.fSmileR - 0.76) * 0.4;
+    this.fClosedFactorL = Math.max(0, 1 - this.fOpenL / closeL);
+    this.fClosedFactorR = Math.max(0, 1 - this.fOpenR / closeR);
 
     this.fPoutBlend = Math.max(
       0,
@@ -1804,7 +1825,18 @@ export class Live2DWebGLRenderer {
     const tailSpine = anchors.tailSpine;
 
     // Precompute unified shoulder/fin/headdress/hair parent anchors for zero-seam sub-parts
+    const drapeLength = role === PartRole.BACK_HAIR_WARP && this.renderConfig.backHairDrape
+      ? Math.max(1, (b.y + b.h - this.fHeadBase0Y) * 0.8) : 0;
     const isLeftArm = part.sideSign >= 0;
+    let armSwing = 0;
+    if (part.role === PartRole.ARM_LIMB) {
+      const direction = isLeftArm ? -1 : 1;
+      const armParam = isLeftArm ? p.ParamArmL : p.ParamArmR;
+      const breathSwing = (breath - 0.5) * 0.048 * direction;
+      const physicsSwing = p.ParamSkirtSway * 0.058 + bzRad * 0.25;
+      armSwing = breathSwing + physicsSwing + armParam * 0.25 * direction;
+      if (armSwing * direction > 0) armSwing *= this.renderConfig.outwardArmScale ?? 1;
+    }
     const armShX = isLeftArm
       ? anchors.hasArmL ? anchors.armLRootX : rootX
       : anchors.hasArmR ? anchors.armRRootX : rootX;
@@ -1817,6 +1849,9 @@ export class Live2DWebGLRenderer {
     const armH = isLeftArm
       ? anchors.hasArmL ? anchors.armLH : Math.max(1, b.h)
       : anchors.hasArmR ? anchors.armRH : Math.max(1, b.h);
+    const flex = isLeftArm ? this.elbowL : -this.elbowR;
+    const elbowX = armShX + (isLeftArm ? 1 : -1) * .115 * armH;
+    const elbowY = armTopY + .47 * armH;
 
     const sideParentRootX = isLeftPart
       ? anchors.hasSideHairL ? anchors.sideHairLRootX : rootX
@@ -2043,15 +2078,19 @@ export class Live2DWebGLRenderer {
         }
         case PartRole.ARM_LIMB: {
           // All arm sub-parts (arm, puff, cuff, hand) share the exact shoulder pivot & armV!
-          const armParam = isLeftArm ? p.ParamArmL : p.ParamArmR;
-          const breathSwing = (breath - 0.5) * 0.048 * (isLeftArm ? -1 : 1);
-          const physicsSwing = p.ParamSkirtSway * 0.058 + bzRad * 0.25;
-          const manualSwing = armParam * 0.25 * (isLeftArm ? -1 : 1);
           const armV = Math.max(0, Math.min(1, (by0 - armTopY) / armH));
           const cuffWeight = Math.pow(armV, 1.65);
           x += p.ParamRibbonSway * 9.5 * cuffWeight;
 
-          this.rotate2DInPlace(x, y, armShX, armShY, breathSwing + physicsSwing + manualSwing);
+          // Blend a second joint into the existing mesh rather than rotating
+          // the entire sleeve as a rigid piece. All arm parts share the pivot.
+          if (flex && armV > .38) {
+            const u = Math.min(1, (armV - .38) / .18);
+            this.rotate2DInPlace(x, y, elbowX, elbowY, flex * u * u * (3 - 2 * u));
+            x = this.tmpX;
+            y = this.tmpY;
+          }
+          this.rotate2DInPlace(x, y, armShX, armShY, armSwing);
           const armLocalX = this.tmpX - armShX;
           const armLocalY = this.tmpY - armShY;
 
@@ -2069,8 +2108,12 @@ export class Live2DWebGLRenderer {
         }
         case PartRole.LOWER_BODY: {
           this.evalBodyPointInPlace(x, y, 0.98, false);
-          x = this.tmpX;
-          y = this.tmpY;
+          // Fade weight through the shin and keep the soles planted.
+          const t = this.renderConfig.portraitHeight
+            ? Math.min(1, Math.max(0, (by0 - this.fBodyPivotY) / (this.renderConfig.portraitHeight * .49))) : 0;
+          const planted = t * t * (3 - 2 * t);
+          x = this.tmpX + (x - this.tmpX) * planted;
+          y = this.tmpY + (y - this.tmpY) * planted;
           break;
         }
         case PartRole.CHEST_ACCESSORY: {
@@ -2129,8 +2172,19 @@ export class Live2DWebGLRenderer {
           x += this.warpOut[0];
           y += this.warpOut[1];
           this.applyHeadTransformInPlace(x, y, -0.45, -0.32, 0.04);
-          x = this.tmpX;
-          y = this.tmpY;
+          if (drapeLength > 0) {
+            const weight = hairDrapeWeight(by0, this.fHeadBase0Y, drapeLength);
+            // Retain the spring simulation in x/y even at full drape.
+            const hangingX = x + (this.fLiveHeadPivotX - this.fHeadBase0X) * 0.25;
+            const hangingY = y + (this.fLiveHeadPivotY - this.fHeadBase0Y) * 0.5;
+            x = this.tmpX + (hangingX - this.tmpX) * weight;
+            y = this.tmpY + (hangingY - this.tmpY) * weight;
+            const easedX = easeHairTravel(bx0, x, this.fBodyPivotX * 2);
+            x += (easedX - x) * Math.min(1, weight * 3);
+          } else {
+            x = this.tmpX;
+            y = this.tmpY;
+          }
           break;
         }
         case PartRole.HAIR_BACK_STRAND: {
@@ -2345,7 +2399,8 @@ export class Live2DWebGLRenderer {
           const closeAmt = Math.max(0, 1 - open);
           const wideAmt = Math.max(0, open - 1);
           const dropCurve = evalBezierPath1D(u, 0.55, 1.12, 1.12, 0.55);
-          y += closeAmt * 18.0 * dropCurve - wideAmt * 4.5 * dropCurve;
+          const drop = this.renderConfig.eyeGaze?.upperLidDrop ?? 18;
+          y += (closeAmt * drop - wideAmt * 4.5) * dropCurve;
           if (smile > 0.01) {
             const smileArc = evalBezierPath1D(u, 0.15, -0.45, -0.45, 0.15);
             y += smile * 3.2 * smileArc;
@@ -2361,6 +2416,9 @@ export class Live2DWebGLRenderer {
           break;
         }
         case PartRole.EYE_LASHES_LOWER: {
+          const lift = this.renderConfig.eyeGaze?.lowerLidLift ?? 0;
+          const close = Math.max(0, 1 - (isLeftPart ? openL : openR));
+          y -= close * lift * (1 - 1.6 * (u - 0.5) ** 2);
           const smile = isLeftPart ? smileL : smileR;
           const arch = evalBezierPath1D(u, 0.1, 1.0, 1.0, 0.1);
           y -= smile * 4.2 * arch;
@@ -2687,7 +2745,7 @@ export class Live2DWebGLRenderer {
     }
   }
 
-  public render(params: ParamValues, options: RenderOptions): void {
+  public render(params: ParamValues, options: RenderOptions, music?: MusicOffsets): void {
     if (this.contextLost) return;
     const gl = this.gl;
     const manifest = this.manifest;
@@ -2738,7 +2796,17 @@ export class Live2DWebGLRenderer {
     this.setBlend(true, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
     const timeSec = performance.now() / 1000;
-    const frameChanged = this.shouldDeformFrame(params);
+    const height = this.renderConfig.portraitHeight;
+    const sx = height && music ? music.shift * height : 0;
+    const sy = height && music ? music.drop * height : 0;
+    const l = height && music ? music.elbowL : 0;
+    const r = height && music ? music.elbowR : 0;
+    const frameChanged = this.shouldDeformFrame(params) || this.shiftX !== sx || this.shiftY !== sy ||
+      this.elbowL !== l || this.elbowR !== r;
+    this.shiftX = sx;
+    this.shiftY = sy;
+    this.elbowL = l;
+    this.elbowR = r;
 
     let anyDirty = frameChanged;
     if (!anyDirty) {

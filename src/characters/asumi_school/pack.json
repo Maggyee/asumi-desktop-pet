@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "asumi_school",
+  "order": -0.75,
+  "accent": "#CB5365",
+  "assetBase": "./characters/asumi_school",
+  "rig": "rig.json",
+  "avatar": {
+    "candidates": [
+      "avatar.png",
+      "parts/face_base.png"
+    ],
+    "badgeStyle": "portrait"
+  },
+  "render": {
+    "portraitHeight": 1152,
+    "outwardArmScale": 0.57,
+    "bangsShadow": {
+      "alpha": 0.06,
+      "offsetY": 5.0
+    },
+    "eyeGaze": {
+      "lowerLidLift": 12.0,
+      "upperLidDrop": 21.0,
+      "irisX": 5.2,
+      "irisUpY": 2.6,
+      "irisDownY": 3.2,
+      "pupilX": 5.8,
+      "pupilUpY": 3.0,
+      "pupilDownY": 3.6,
+      "highlightMainX": 5.8,
+      "highlightMainY": 3.4,
+      "highlightSubX": 4.4,
+      "highlightSubY": 2.6
+    }
+  },
+  "license": "Personal-FanArt-NonCommercial",
+  "i18n": {
+    "zh-CN": {
+      "name": "锦明日海 · 校服",
+      "studioTitle": "锦明日海 · 校服 Studio",
+      "tagline": "千玉学园校服 · 43 件全身模型",
+      "featureHint": "猫耳耳机、红色领结与灰白百褶裙",
+      "keywords": "锦明日海 · 校服 千玉学园校服 · 43 件全身模型 asumi school uniform headset"
+    },
+    "zh-TW": {
+      "name": "錦明日海 · 制服",
+      "studioTitle": "錦明日海 · 制服 Studio",
+      "tagline": "千玉學園制服 · 43 件全身模型",
+      "featureHint": "貓耳耳機、紅色領結與灰白百褶裙",
+      "keywords": "錦明日海 · 制服 千玉學園制服 · 43 件全身模型 asumi school uniform headset"
+    },
+    "en": {
+      "name": "Nishiki Asumi · School",
+      "studioTitle": "Nishiki Asumi · School Studio",
+      "tagline": "School uniform · 43-part full-body rig",
+      "featureHint": "Cat-ear headphones, red bow and pleated skirt",
+      "keywords": "Nishiki Asumi · School School uniform · 43-part full-body rig asumi school uniform headset"
+    },
+    "ja": {
+      "name": "錦あすみ · 制服",
+      "studioTitle": "錦あすみ · 制服 Studio",
+      "tagline": "制服姿 · 43パーツの全身モデル",
+      "featureHint": "猫耳ヘッドホン、赤いリボンとプリーツスカート",
+      "keywords": "錦あすみ · 制服 制服姿 · 43パーツの全身モデル asumi school uniform headset"
+    },
+    "ko": {
+      "name": "니시키 아스미 · 교복",
+      "studioTitle": "니시키 아스미 · 교복 Studio",
+      "tagline": "교복 · 43파츠 전신 모델",
+      "featureHint": "고양이 귀 헤드폰과 빨간 리본, 주름치마",
+      "keywords": "니시키 아스미 · 교복 교복 · 43파츠 전신 모델 asumi school uniform headset"
+    }
+  }
+}

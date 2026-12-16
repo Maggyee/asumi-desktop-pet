@@ -10,6 +10,7 @@ export interface PetCharacterOption {
   id: string;
   name: string;
   rigUrl: string;
+  supportsFullBody?: boolean;
 }
 
 export interface PetPartStateMap {
@@ -76,20 +77,76 @@ export type PetBridgeMessage =
   | { type: 'pet:command'; action: PetCommandAction };
 
 export interface PetCursorTick {
-  normalized: { x: number; y: number };
+  normalized?: { x: number; y: number };
+  estimated?: boolean;
   local: { x: number; y: number; insideBounds: boolean };
   ctrlPressed: boolean;
   ctrlPollingAvailable?: boolean;
+  /** True on Wayland when tick is an ambient compositor-level gaze hint rather than exact global pointer. */
+  ambient?: boolean;
 }
 
 export interface PetTraySyncPayload {
+  cameraLabel?: string;
   characterId: string;
   characters: PetCharacterOption[];
   webcamActive: boolean;
   audioActive: boolean;
 }
 
+export interface PetPreferences {
+  fullBody: boolean;
+  eyeSensitivity: number;
+  headSensitivity: number;
+  petBlinkThreshold: number;
+  smoothing: number;
+  autoLids: boolean;
+  powerSave: boolean;
+  showFps: boolean;
+  idleMotion: boolean;
+  musicFollow: boolean;
+  musicStrength: number;
+  touchStrength: number;
+}
+
+export type PetAgentCommand =
+  | { kind: 'perform'; requestId: string; action: 'nod' | 'tilt' | 'celebrate' }
+  | { kind: 'state'; requestId: string; state: 'idle' | 'thinking' | 'working' | 'listening' | 'error' }
+  | { kind: 'stop' };
+
+export interface PetCompanionState {
+  mood: '暂停' | '专注' | '开心' | '放松' | '困倦' | '活力' | '自在';
+  period: '早晨' | '白天' | '傍晚' | '夜深' | '全天';
+  bond: number;
+  hold: string;
+  quiet: boolean;
+  overlay: boolean;
+  motionPaused: boolean;
+  notice: string;
+  phase: 'idle' | 'focus' | 'break';
+  seconds: number;
+  paused: boolean;
+}
+
+export type WorkPhase = 'idle' | 'thinking' | 'working' | 'waiting' | 'background' | 'done' | 'error' | 'interrupted';
+
+export interface MusicFrame {
+  energy: number;
+  hit: number;
+  /** Milliseconds per beat, or zero while the tempo is uncertain. */
+  period: number;
+}
+
 export type PetMainAction =
+  | ({ type: 'music' } & MusicFrame)
+  | { type: 'work-activity'; phase: WorkPhase; text: string }
+  | { type: 'tune'; beat: number }
+  | { type: 'chat-pose'; phase: 'idle' | 'thinking' | 'reply' | 'message'; text: string; duration?: number; gesture?: 'nod' | 'cheer' | 'comfort' }
+  | { type: 'badge-anchor'; x: number; width: number; inset: number; rightInset: number }
+  | { type: 'companion'; state: PetCompanionState }
+  | { type: 'agent'; command: PetAgentCommand }
+  | { type: 'preferences'; values: PetPreferences }
+  | { type: 'auto-lids' | 'power-save' | 'show-fps'; enabled: boolean }
   | { type: 'select-character'; characterId: string }
   | { type: 'toggle-webcam' }
   | { type: 'calibrate' }
@@ -100,11 +157,12 @@ export type PetMainAction =
 
 export interface PetElectronAPI {
   setMousePassthrough: (passthrough: boolean, ctrlUnlockArmed?: boolean) => void;
-  startDrag: () => void;
+  startDrag: (dx: number, dy: number) => void;
   dragMove: () => void;
   endDrag: () => void;
   wheelZoom: (deltaY: number) => void;
   startResize: () => void;
+  readonly nativeDrag?: boolean;
   resizeMove: () => void;
   endResize: () => void;
   resetBounds: () => void;
@@ -113,7 +171,12 @@ export interface PetElectronAPI {
   showContextMenu: () => void;
   closePet: () => void;
   syncTrayState: (payload: PetTraySyncPayload) => void;
+  anchorCursor?: (clientX: number, clientY: number) => void;
   onCursorTick: (cb: (tick: PetCursorTick) => void) => () => void;
+  openQuick: () => void;
+  touch: (zone: 'hair' | 'left' | 'right' | 'stroke') => void;
+  bubble?: (data: { text: string; thinking: boolean; face?: { x: number; y: number; radius: number } }) => void;
+  agentEvent: (requestId: string, status: string) => void;
   onMainAction: (cb: (action: PetMainAction) => void) => () => void;
 }
 

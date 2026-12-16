@@ -85,3 +85,54 @@ test('resolveCanvasPixelCoords handles HiDPI scaling, flips Y for WebGL, and rej
   assert.equal(resolveCanvasPixelCoords(351, 25, rect, 680, 920), null);
   assert.equal(resolveCanvasPixelCoords(50, 481, rect, 680, 920), null);
 });
+
+const niri = require('../electron/petNiriBounds.cjs');
+const display = { width: 1706, height: 1066 };
+const cropped = { source: 'niri', x: 1118, y: 419 + 1 / 3, width: 582, height: 854 };
+
+test('niri preserves fractional positions and the independent width and height of a cropped pet', () => {
+  const window = {
+    id: 42, is_floating: true,
+    layout: { tile_pos_in_workspace_view: [1116, cropped.y - 3], window_offset_in_tile: [2, 3], window_size: [582, 854] },
+  };
+  assert.deepEqual(niri.windowBounds(window), cropped);
+  assert.deepEqual(niri.savedBounds(cropped, display), cropped);
+  assert.equal(niri.windowBounds({ ...window, is_floating: false }), null);
+  assert.equal(niri.windowBounds({ ...window, layout: {} }), null);
+});
+
+test('niri ignores Wayland placeholders, malformed and unreachable bounds but accepts a real origin', () => {
+  const origin = { ...cropped, x: 0, y: 0 };
+  assert.deepEqual(niri.savedBounds(origin, display), origin);
+  for (const bad of [null, { ...origin, source: undefined }, { ...cropped, width: 0 },
+    { ...cropped, height: 1e9 }, { ...cropped, x: NaN }, { ...cropped, y: -850 }]) {
+    assert.equal(niri.savedBounds(bad, display), null);
+  }
+  assert.equal(niri.savedBounds(cropped, { width: 1024, height: 768 }), null);
+});
+
+test('niri restores the size first, then moves from the newly measured position on the same window', () => {
+  const place = niri.createPlacement(cropped);
+  const actions = [];
+  const step = current => place(42, current, action => actions.push(action));
+  assert.equal(step({ x: 1339, y: 579, width: 340, height: 460 }), false);
+  assert.deepEqual(actions.splice(0), [
+    { SetWindowWidth: { id: 42, change: { SetFixed: 582 } } },
+    { SetWindowHeight: { id: 42, change: { SetFixed: 854 } } },
+  ]);
+  assert.equal(step({ ...cropped, x: 1110, y: 498 }), false);
+  assert.deepEqual(actions.splice(0), [
+    { MoveFloatingWindow: { id: 42, x: { AdjustFixed: 8 }, y: { AdjustFixed: cropped.y - 498 } } },
+  ]);
+  assert.equal(step(cropped), true);
+  assert.deepEqual(actions, []);
+  assert.equal(niri.sameBounds(cropped, { ...cropped, y: cropped.y + 0.00001 }), true);
+  assert.equal(niri.sameBounds(cropped, { ...cropped, height: 853 }), false);
+});
+
+test('niri stops retrying when the compositor constrains a requested placement', () => {
+  const place = niri.createPlacement(cropped);
+  const fixed = { x: 20, y: 20, width: 340, height: 460 };
+  for (let i = 0; i < 6; i++) place(42, fixed, () => {});
+  assert.equal(place(42, fixed, () => assert.fail('must stop moving')), true);
+});

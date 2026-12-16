@@ -900,6 +900,7 @@ export function App() {
         id: c.id,
         name: resolvePackCopy(c, locale).name,
         rigUrl: c.rigUrl,
+        supportsFullBody: !!c.render.portraitHeight,
       })),
       trackingMode,
       activeExpressionId,
@@ -1490,8 +1491,19 @@ export function App() {
     };
   }, []);
 
+  const lastDrawnLandmarksRef = useRef<Array<{ x: number; y: number; z: number }> | null>(null);
+  const lastDrawnPrivacyRef = useRef<boolean | null>(null);
+
   const drawLandmarksOverlay = useCallback(
     (landmarks: Array<{ x: number; y: number; z: number }>, privacyMode: boolean) => {
+      if (
+        lastDrawnLandmarksRef.current === landmarks &&
+        lastDrawnPrivacyRef.current === privacyMode
+      ) {
+        return;
+      }
+      lastDrawnLandmarksRef.current = landmarks;
+      lastDrawnPrivacyRef.current = privacyMode;
       const cv = overlayCanvasRef.current;
       if (!cv) return;
       const ctx = cv.getContext('2d');

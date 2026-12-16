@@ -1,0 +1,38 @@
+@import 'pet-theme.css';
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;height:100vh;display:flex;flex-direction:column;user-select:none}
+header,.line,.actions,.switch,.task,label,.off{display:flex;align-items:center;gap:7px}
+header{padding:9px 13px 6px 17px;font-size:15px}
+header strong{flex:1}
+main{min-height:0;overflow:auto;padding:4px 16px 14px;scrollbar-width:thin}
+.line,.off{justify-content:space-between}
+button{font:inherit;color:inherit;font-size:13px;border:0;cursor:pointer;border-radius:9px;background:transparent;padding:6px 9px;white-space:nowrap}
+button:hover{background:var(--hover)}
+button:disabled{opacity:.46;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#dismiss{font-size:21px}
+.top-action{font-size:12px;color:var(--muted);padding:4px 8px}
+.top-action:hover{color:var(--ink)}
+.switch{background:var(--ground);border-radius:11px;gap:2px;padding:3px}
+.switch button{flex:1;padding:5px 9px}
+.switch button[aria-pressed=true]{background:var(--selected);color:var(--accent);font-weight:600}
+section{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+label,small,.off{color:var(--muted);font-size:12px}
+label,input{cursor:pointer}
+input{margin:0;accent-color:var(--accent)}
+#tasks,.off,#duration,#running{margin-top:7px}
+.task{height:48px;gap:8px;font-size:13px}
+.task:before{content:'';width:7px;height:7px;border-radius:50%;background:#8baaff}
+.task+.task:before{background:#c19ced}
+.task>div{flex:1;min-width:0}
+.task span{margin-left:9px;color:var(--muted)}
+.task small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11.5px}
+.task small.unread{color:var(--accent)}
+.task button,#enable{color:var(--accent);font-size:12px}
+#clock{font-size:23px;font-weight:600;font-variant-numeric:tabular-nums;flex:1;padding-left:4px}
+#pause,.actions button{background:var(--hover)}
+.actions{margin-top:10px}
+.actions button{flex:auto;font-size:13px;font-weight:550;min-height:37px}
+#start{background:var(--accent);color:var(--base)}
+.actions button:hover{filter:brightness(1.12)}

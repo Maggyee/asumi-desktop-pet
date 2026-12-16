@@ -3,8 +3,8 @@ import {
   type ParamValues,
   type PhysicsConfig,
   type PhysicsExternalForce,
-} from '../types/live2d';
-import { MultiPendulumChain } from './bezierWarp';
+} from '../types/live2d.ts';
+import { MultiPendulumChain } from './bezierWarp.ts';
 
 /**
  * Commercial Live2D Physics3 Engine
@@ -97,6 +97,9 @@ export class Live2DPhysicsEngine {
   private stageScratch = new Float32Array(4);
   private outParams: ParamValues = createDefaultParams();
 
+  private readonly subPose = createDefaultParams();
+  get blinkingSoon() { return this.blinkPhase >= 0 || this.blinkTimer <= 0.12; }
+
   public reset(): void {
     this.hairFrontChain.reset();
     this.hairSideChain.reset();
@@ -125,7 +128,35 @@ export class Live2DPhysicsEngine {
     allowAutoBlink: boolean,
     externalForce?: PhysicsExternalForce
   ): ParamValues {
-    const dt = Math.min(Math.max(dtRaw, 0.001), 0.05);
+    // A 12 Hz draw spans 83 ms. Integrate all of it without taking a
+    // large spring step or replaying a whole sleep interval on resume.
+    const elapsed = Number.isFinite(dtRaw) ? Math.max(.001, Math.min(dtRaw, .12)) : 1 / 60;
+    const steps = Math.ceil(elapsed / .035);
+    const dt = elapsed / steps;
+    if (steps > 1) {
+      const pose = this.subPose;
+      Object.assign(pose, input);
+      for (let i = steps; i > 1; i--) {
+        // Interpolate the moving supports so the full frame velocity is
+        // not applied as an impulse on the first substep.
+        if (this.prevInitialized) {
+          pose.ParamAngleX = this.prevAngleX + (input.ParamAngleX - this.prevAngleX) / i;
+          pose.ParamAngleY = this.prevAngleY + (input.ParamAngleY - this.prevAngleY) / i;
+          pose.ParamAngleZ = this.prevAngleZ + (input.ParamAngleZ - this.prevAngleZ) / i;
+          pose.ParamBodyAngleX = this.prevBodyX + (input.ParamBodyAngleX - this.prevBodyX) / i;
+          pose.ParamBodyAngleY = this.prevBodyY + (input.ParamBodyAngleY - this.prevBodyY) / i;
+          pose.ParamBodyAngleZ = this.prevBodyZ + (input.ParamBodyAngleZ - this.prevBodyZ) / i;
+          pose.ParamEyeBallX = this.prevGazeX + (input.ParamEyeBallX - this.prevGazeX) / i;
+          pose.ParamEyeBallY = this.prevGazeY + (input.ParamEyeBallY - this.prevGazeY) / i;
+        }
+        this.step(dt, pose, config, allowAutoBlink, externalForce);
+      }
+    }
+    return this.step(dt, input, config, allowAutoBlink, externalForce);
+  }
+
+  private step(dt: number, input: ParamValues, config: PhysicsConfig, allowAutoBlink: boolean,
+    externalForce?: PhysicsExternalForce): ParamValues {
     this.elapsed += dt;
 
     const out = this.outParams;
@@ -143,8 +174,11 @@ export class Live2DPhysicsEngine {
       out.ParamCatEarGlow = Math.max(0, Math.min(1.5, out.ParamCatEarGlow + pulse));
     }
 
-    // 3. Natural Asymmetric Anime Auto-Blink (occasional double-blink!)
-    if (config.autoBlink && allowAutoBlink) {
+    // Discard interrupted blinks when a camera or scripted expression takes over.
+    if (!config.autoBlink || !allowAutoBlink) {
+      this.blinkPhase = -1;
+      this.blinkTimer = Math.max(this.blinkTimer, 1.2);
+    } else {
       if (this.blinkPhase < 0) {
         this.blinkTimer -= dt;
         if (this.blinkTimer <= 0) {
@@ -282,8 +316,9 @@ export class Live2DPhysicsEngine {
       out.ParamCatEarBounce = this.stageScratch[0];
 
       // Eye Jelly 2D Liquid Wobble (driven by gaze flicks, head movement, and blink bounce!)
-      const jellyImpulseX = (-vgx * 0.95 - vx * 0.016 - vz * 0.018) * 18 * jellyMult - extImpX * 12 * jellyMult;
-      const jellyImpulseY = (-vgy * 0.95 + vy * 0.018 + vEyeOpen * 0.55) * 18 * jellyMult + extImpY * 12 * jellyMult;
+      const eyeForce = externalForce?.preserveGaze ? 0 : 1;
+      const jellyImpulseX = (-vgx * 0.95 - vx * 0.016 - vz * 0.018) * 18 * jellyMult - extImpX * 12 * jellyMult * eyeForce;
+      const jellyImpulseY = (-vgy * 0.95 + vy * 0.018 + vEyeOpen * 0.55) * 18 * jellyMult + extImpY * 12 * jellyMult * eyeForce;
       this.eyeJellyXChain.stepInto(dt, 0, jellyImpulseX, 1.0, 0.85, this.stageScratch);
       out.ParamEyeJellyX = this.stageScratch[0];
       this.eyeJellyYChain.stepInto(dt, 0, jellyImpulseY, 1.0, 0.85, this.stageScratch);
@@ -297,11 +332,13 @@ export class Live2DPhysicsEngine {
       // Pleated Skirt Heavy Cloth Sway (driven by body turn, lean, and head follow-through)
       const bodyGravityTilt =
         (-out.ParamBodyAngleZ / 12) * 0.85 + (-out.ParamBodyAngleX / 15) * 0.25 + extGravX * 0.48;
-      const clothImpulse = (-vbx * 0.042 - vbz * 0.055 - vx * 0.008) * 18 * clothMult - extImpX * 16 * clothMult;
+      const clothImpulse = (-vbx * 0.042 - vbz * 0.055 - vx * 0.008) * 18 * clothMult;
+      const skirtForce = externalForce?.skirtImpulseX ?? extImpX;
+      const ribbonForce = externalForce?.ribbonImpulseX ?? extImpX;
       this.skirtChain.stepInto(
         dt,
         (bodyGravityTilt + breeze2 * 0.65) * clothMult,
-        clothImpulse,
+        clothImpulse - skirtForce * 16 * clothMult,
         kMult * 0.9,
         dMult,
         this.stageScratch
@@ -312,7 +349,7 @@ export class Live2DPhysicsEngine {
       this.ribbonChain.stepInto(
         dt,
         (bodyGravityTilt * 1.15 + breeze1 * 1.25) * clothMult,
-        clothImpulse * 1.32,
+        (clothImpulse - ribbonForce * 16 * clothMult) * 1.32,
         kMult * 0.85,
         dMult * 0.92,
         this.stageScratch

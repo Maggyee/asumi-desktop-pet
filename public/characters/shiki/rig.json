@@ -1,0 +1,1045 @@
+{
+  "schema": 2,
+  "modelName": "雪景四季 · Shiki",
+  "version": "1.1.0",
+  "headPivot": [
+    431,
+    342
+  ],
+  "neckPivot": [
+    432,
+    375
+  ],
+  "eyeRCenter": [
+    374,
+    241
+  ],
+  "eyeLCenter": [
+    486,
+    236
+  ],
+  "mouthCenter": [
+    431,
+    305
+  ],
+  "bust": {
+    "left": [
+      477,
+      490
+    ],
+    "right": [
+      387,
+      490
+    ],
+    "radius": [
+      48,
+      52
+    ],
+    "amount": 0.2
+  },
+  "canvasWidth": 864,
+  "canvasHeight": 1792,
+  "parts": [
+    {
+      "id": "back_hair",
+      "name": "Back Hair",
+      "nameZh": "星饰长发",
+      "group": "hair",
+      "zIndex": 0,
+      "pivot": [
+        431,
+        145
+      ],
+      "meshCols": 22,
+      "meshRows": 26,
+      "src": "./characters/shiki/parts/back_hair.png",
+      "bounds": {
+        "x": 38,
+        "y": 29,
+        "w": 791,
+        "h": 924
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "leg_pair",
+      "name": "Leg Pair",
+      "nameZh": "长袜与舞台鞋",
+      "group": "body",
+      "zIndex": 1,
+      "pivot": [
+        432,
+        860
+      ],
+      "meshCols": 14,
+      "meshRows": 28,
+      "src": "./characters/shiki/parts/leg_pair.png",
+      "bounds": {
+        "x": 278,
+        "y": 838,
+        "w": 307,
+        "h": 954
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "body_inner",
+      "name": "Body Inner",
+      "nameZh": "舞台服内搭",
+      "group": "body",
+      "zIndex": 2,
+      "pivot": [
+        432,
+        490
+      ],
+      "meshCols": 16,
+      "meshRows": 36,
+      "src": "./characters/shiki/parts/body_inner.png",
+      "bounds": {
+        "x": 278,
+        "y": 299,
+        "w": 307,
+        "h": 584
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "neck_shadow",
+      "name": "Neck Shadow",
+      "nameZh": "下颌投影",
+      "group": "body",
+      "zIndex": 3,
+      "pivot": [
+        431,
+        342
+      ],
+      "meshCols": 6,
+      "meshRows": 4,
+      "src": "./characters/shiki/parts/neck_shadow.png",
+      "bounds": {
+        "x": 403,
+        "y": 292,
+        "w": 58,
+        "h": 70
+      },
+      "visible": true,
+      "opacity": 1,
+      "clipBy": "body_inner"
+    },
+    {
+      "id": "skirt_pleated",
+      "name": "Skirt Pleated",
+      "nameZh": "音符百褶裙",
+      "group": "body",
+      "zIndex": 4,
+      "pivot": [
+        432,
+        580
+      ],
+      "meshCols": 20,
+      "meshRows": 18,
+      "src": "./characters/shiki/parts/skirt_pleated.png",
+      "bounds": {
+        "x": 106,
+        "y": 513,
+        "w": 652,
+        "h": 528
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "arm_R",
+      "name": "Arm R",
+      "nameZh": "右臂与雪绒袖",
+      "group": "body",
+      "zIndex": 5,
+      "pivot": [
+        332,
+        398
+      ],
+      "meshCols": 12,
+      "meshRows": 18,
+      "src": "./characters/shiki/parts/arm_R.png",
+      "bounds": {
+        "x": 61,
+        "y": 363,
+        "w": 302,
+        "h": 492
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "arm_L",
+      "name": "Arm L",
+      "nameZh": "左臂与雪绒袖",
+      "group": "body",
+      "zIndex": 6,
+      "pivot": [
+        530,
+        398
+      ],
+      "meshCols": 12,
+      "meshRows": 18,
+      "src": "./characters/shiki/parts/arm_L.png",
+      "bounds": {
+        "x": 499,
+        "y": 359,
+        "w": 308,
+        "h": 496
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "strap_R",
+      "name": "Strap R",
+      "nameZh": "右侧星纹垂带",
+      "group": "accessory",
+      "zIndex": 7,
+      "pivot": [
+        426,
+        395
+      ],
+      "meshCols": 6,
+      "meshRows": 12,
+      "src": "./characters/shiki/parts/strap_R.png",
+      "bounds": {
+        "x": 367,
+        "y": 392,
+        "w": 68,
+        "h": 181
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "strap_L",
+      "name": "Strap L",
+      "nameZh": "左侧星纹垂带",
+      "group": "accessory",
+      "zIndex": 8,
+      "pivot": [
+        438,
+        395
+      ],
+      "meshCols": 6,
+      "meshRows": 12,
+      "src": "./characters/shiki/parts/strap_L.png",
+      "bounds": {
+        "x": 431,
+        "y": 392,
+        "w": 66,
+        "h": 187
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "body_collar_bow",
+      "name": "Body Collar Bow",
+      "nameZh": "星形领结",
+      "group": "accessory",
+      "zIndex": 9,
+      "pivot": [
+        432,
+        387
+      ],
+      "meshCols": 10,
+      "meshRows": 6,
+      "src": "./characters/shiki/parts/body_collar_bow.png",
+      "bounds": {
+        "x": 357,
+        "y": 365,
+        "w": 149,
+        "h": 68
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "headdress_phones",
+      "name": "Headdress Phones",
+      "nameZh": "头戴耳机",
+      "group": "accessory",
+      "zIndex": 10,
+      "pivot": [
+        430,
+        143
+      ],
+      "meshCols": 16,
+      "meshRows": 16,
+      "src": "./characters/shiki/parts/headdress_phones.png",
+      "bounds": {
+        "x": 275,
+        "y": 26,
+        "w": 313,
+        "h": 282
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "hair_side_L_streamers",
+      "name": "Hair Side L Streamers",
+      "nameZh": "耳机渐变飘带",
+      "group": "accessory",
+      "zIndex": 11,
+      "pivot": [
+        556,
+        125
+      ],
+      "meshCols": 8,
+      "meshRows": 18,
+      "src": "./characters/shiki/parts/hair_side_L_streamers.png",
+      "bounds": {
+        "x": 557,
+        "y": 139,
+        "w": 114,
+        "h": 379
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "face_base",
+      "name": "Face Base",
+      "nameZh": "面部底色与腮红",
+      "group": "head",
+      "zIndex": 12,
+      "pivot": [
+        431,
+        342
+      ],
+      "meshCols": 16,
+      "meshRows": 16,
+      "src": "./characters/shiki/parts/face_base.png",
+      "bounds": {
+        "x": 316,
+        "y": 72,
+        "w": 225,
+        "h": 274
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "nose",
+      "name": "Nose",
+      "nameZh": "鼻尖",
+      "group": "face",
+      "zIndex": 13,
+      "pivot": [
+        430,
+        273
+      ],
+      "meshCols": 2,
+      "meshRows": 2,
+      "src": "./characters/shiki/parts/nose.png",
+      "bounds": {
+        "x": 426,
+        "y": 268,
+        "w": 7,
+        "h": 10
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "eye_R_sclera",
+      "name": "Eye R Sclera",
+      "nameZh": "右眼白",
+      "group": "face",
+      "zIndex": 14,
+      "pivot": [
+        374,
+        241
+      ],
+      "meshCols": 10,
+      "meshRows": 6,
+      "src": "./characters/shiki/parts/eye_R_sclera.png",
+      "bounds": {
+        "x": 339,
+        "y": 218,
+        "w": 65,
+        "h": 48
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "eye_R_iris",
+      "name": "Eye R Iris",
+      "nameZh": "右红宝石虹膜",
+      "group": "face",
+      "zIndex": 15,
+      "pivot": [
+        374,
+        241
+      ],
+      "meshCols": 8,
+      "meshRows": 8,
+      "src": "./characters/shiki/parts/eye_R_iris.png",
+      "bounds": {
+        "x": 349,
+        "y": 209,
+        "w": 48,
+        "h": 65
+      },
+      "visible": true,
+      "opacity": 1,
+      "clipBy": "eye_R_sclera"
+    },
+    {
+      "id": "eye_R_highlight_main",
+      "name": "Eye R Highlight Main",
+      "nameZh": "右眼主高光",
+      "group": "face",
+      "zIndex": 16,
+      "pivot": [
+        374,
+        241
+      ],
+      "meshCols": 4,
+      "meshRows": 4,
+      "src": "./characters/shiki/parts/eye_R_highlight_main.png",
+      "bounds": {
+        "x": 385,
+        "y": 236,
+        "w": 12,
+        "h": 9
+      },
+      "visible": true,
+      "opacity": 1,
+      "clipBy": "eye_R_sclera"
+    },
+    {
+      "id": "eye_R_highlight_sub",
+      "name": "Eye R Highlight Sub",
+      "nameZh": "右眼次高光",
+      "group": "face",
+      "zIndex": 17,
+      "pivot": [
+        374,
+        241
+      ],
+      "meshCols": 4,
+      "meshRows": 4,
+      "src": "./characters/shiki/parts/eye_R_highlight_sub.png",
+      "bounds": {
+        "x": 366,
+        "y": 253,
+        "w": 8,
+        "h": 6
+      },
+      "visible": true,
+      "opacity": 1,
+      "clipBy": "eye_R_sclera"
+    },
+    {
+      "id": "eye_R_starry",
+      "name": "Eye R Starry",
+      "nameZh": "右眼星光",
+      "group": "face",
+      "zIndex": 18,
+      "pivot": [
+        374,
+        241
+      ],
+      "meshCols": 4,
+      "meshRows": 4,
+      "src": "./characters/shiki/parts/eye_R_starry.png",
+      "bounds": {
+        "x": 361,
+        "y": 226,
+        "w": 26,
+        "h": 30
+      },
+      "visible": true,
+      "opacity": 1,
+      "clipBy": "eye_R_sclera"
+    },
+    {
+      "id": "eye_R_lashes_upper",
+      "name": "Eye R Lashes Upper",
+      "nameZh": "右上睫毛",
+      "group": "face",
+      "zIndex": 19,
+      "pivot": [
+        374,
+        241
+      ],
+      "meshCols": 12,
+      "meshRows": 5,
+      "src": "./characters/shiki/parts/eye_R_lashes_upper.png",
+      "bounds": {
+        "x": 327,
+        "y": 210,
+        "w": 79,
+        "h": 39
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "eye_R_lashes_lower",
+      "name": "Eye R Lashes Lower",
+      "nameZh": "右下睫毛",
+      "group": "face",
+      "zIndex": 20,
+      "pivot": [
+        374,
+        241
+      ],
+      "meshCols": 10,
+      "meshRows": 3,
+      "src": "./characters/shiki/parts/eye_R_lashes_lower.png",
+      "bounds": {
+        "x": 349,
+        "y": 252,
+        "w": 49,
+        "h": 15
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "eye_R_crease",
+      "name": "Eye R Crease",
+      "nameZh": "右眼睑",
+      "group": "face",
+      "zIndex": 21,
+      "pivot": [
+        374,
+        241
+      ],
+      "meshCols": 6,
+      "meshRows": 2,
+      "src": "./characters/shiki/parts/eye_R_crease.png",
+      "bounds": {
+        "x": 381,
+        "y": 199,
+        "w": 24,
+        "h": 13
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "eye_R_closed",
+      "name": "Eye R Closed",
+      "nameZh": "右闭眼弧线",
+      "group": "face",
+      "zIndex": 22,
+      "pivot": [
+        374,
+        241
+      ],
+      "meshCols": 10,
+      "meshRows": 4,
+      "src": "./characters/shiki/parts/eye_R_closed.png",
+      "bounds": {
+        "x": 339,
+        "y": 234,
+        "w": 70,
+        "h": 18
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "eye_L_sclera",
+      "name": "Eye L Sclera",
+      "nameZh": "左眼白",
+      "group": "face",
+      "zIndex": 23,
+      "pivot": [
+        486,
+        236
+      ],
+      "meshCols": 10,
+      "meshRows": 6,
+      "src": "./characters/shiki/parts/eye_L_sclera.png",
+      "bounds": {
+        "x": 452,
+        "y": 212,
+        "w": 66,
+        "h": 50
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "eye_L_iris",
+      "name": "Eye L Iris",
+      "nameZh": "左红宝石虹膜",
+      "group": "face",
+      "zIndex": 24,
+      "pivot": [
+        486,
+        236
+      ],
+      "meshCols": 8,
+      "meshRows": 8,
+      "src": "./characters/shiki/parts/eye_L_iris.png",
+      "bounds": {
+        "x": 462,
+        "y": 204,
+        "w": 48,
+        "h": 65
+      },
+      "visible": true,
+      "opacity": 1,
+      "clipBy": "eye_L_sclera"
+    },
+    {
+      "id": "eye_L_highlight_main",
+      "name": "Eye L Highlight Main",
+      "nameZh": "左眼主高光",
+      "group": "face",
+      "zIndex": 25,
+      "pivot": [
+        486,
+        236
+      ],
+      "meshCols": 4,
+      "meshRows": 4,
+      "src": "./characters/shiki/parts/eye_L_highlight_main.png",
+      "bounds": {
+        "x": 498,
+        "y": 234,
+        "w": 11,
+        "h": 9
+      },
+      "visible": true,
+      "opacity": 1,
+      "clipBy": "eye_L_sclera"
+    },
+    {
+      "id": "eye_L_highlight_sub",
+      "name": "Eye L Highlight Sub",
+      "nameZh": "左眼次高光",
+      "group": "face",
+      "zIndex": 26,
+      "pivot": [
+        486,
+        236
+      ],
+      "meshCols": 4,
+      "meshRows": 4,
+      "src": "./characters/shiki/parts/eye_L_highlight_sub.png",
+      "bounds": {
+        "x": 478,
+        "y": 248,
+        "w": 8,
+        "h": 6
+      },
+      "visible": true,
+      "opacity": 1,
+      "clipBy": "eye_L_sclera"
+    },
+    {
+      "id": "eye_L_starry",
+      "name": "Eye L Starry",
+      "nameZh": "左眼星光",
+      "group": "face",
+      "zIndex": 27,
+      "pivot": [
+        486,
+        236
+      ],
+      "meshCols": 4,
+      "meshRows": 4,
+      "src": "./characters/shiki/parts/eye_L_starry.png",
+      "bounds": {
+        "x": 473,
+        "y": 221,
+        "w": 26,
+        "h": 30
+      },
+      "visible": true,
+      "opacity": 1,
+      "clipBy": "eye_L_sclera"
+    },
+    {
+      "id": "eye_L_lashes_upper",
+      "name": "Eye L Lashes Upper",
+      "nameZh": "左上睫毛",
+      "group": "face",
+      "zIndex": 28,
+      "pivot": [
+        486,
+        236
+      ],
+      "meshCols": 12,
+      "meshRows": 5,
+      "src": "./characters/shiki/parts/eye_L_lashes_upper.png",
+      "bounds": {
+        "x": 452,
+        "y": 205,
+        "w": 78,
+        "h": 36
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "eye_L_lashes_lower",
+      "name": "Eye L Lashes Lower",
+      "nameZh": "左下睫毛",
+      "group": "face",
+      "zIndex": 29,
+      "pivot": [
+        486,
+        236
+      ],
+      "meshCols": 10,
+      "meshRows": 3,
+      "src": "./characters/shiki/parts/eye_L_lashes_lower.png",
+      "bounds": {
+        "x": 461,
+        "y": 244,
+        "w": 50,
+        "h": 19
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "eye_L_crease",
+      "name": "Eye L Crease",
+      "nameZh": "左眼睑",
+      "group": "face",
+      "zIndex": 30,
+      "pivot": [
+        486,
+        236
+      ],
+      "meshCols": 6,
+      "meshRows": 2,
+      "src": "./characters/shiki/parts/eye_L_crease.png",
+      "bounds": {
+        "x": 450,
+        "y": 195,
+        "w": 25,
+        "h": 15
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "eye_L_closed",
+      "name": "Eye L Closed",
+      "nameZh": "左闭眼弧线",
+      "group": "face",
+      "zIndex": 31,
+      "pivot": [
+        486,
+        236
+      ],
+      "meshCols": 10,
+      "meshRows": 4,
+      "src": "./characters/shiki/parts/eye_L_closed.png",
+      "bounds": {
+        "x": 451,
+        "y": 229,
+        "w": 70,
+        "h": 18
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "mouth_cavity",
+      "name": "Mouth Cavity",
+      "nameZh": "口腔",
+      "group": "face",
+      "zIndex": 32,
+      "pivot": [
+        431,
+        305
+      ],
+      "meshCols": 8,
+      "meshRows": 6,
+      "src": "./characters/shiki/parts/mouth_cavity.png",
+      "bounds": {
+        "x": 416,
+        "y": 297,
+        "w": 30,
+        "h": 19
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "mouth_tongue",
+      "name": "Mouth Tongue",
+      "nameZh": "舌尖",
+      "group": "face",
+      "zIndex": 33,
+      "pivot": [
+        431,
+        305
+      ],
+      "meshCols": 8,
+      "meshRows": 6,
+      "src": "./characters/shiki/parts/mouth_tongue.png",
+      "bounds": {
+        "x": 420,
+        "y": 305,
+        "w": 22,
+        "h": 14
+      },
+      "visible": true,
+      "opacity": 1,
+      "clipBy": "mouth_cavity"
+    },
+    {
+      "id": "mouth_teeth",
+      "name": "Mouth Teeth",
+      "nameZh": "上齿",
+      "group": "face",
+      "zIndex": 34,
+      "pivot": [
+        431,
+        305
+      ],
+      "meshCols": 8,
+      "meshRows": 6,
+      "src": "./characters/shiki/parts/mouth_teeth.png",
+      "bounds": {
+        "x": 420,
+        "y": 296,
+        "w": 22,
+        "h": 10
+      },
+      "visible": true,
+      "opacity": 1,
+      "clipBy": "mouth_cavity"
+    },
+    {
+      "id": "mouth_lip_open",
+      "name": "Mouth Lip Open",
+      "nameZh": "开口唇线",
+      "group": "face",
+      "zIndex": 35,
+      "pivot": [
+        431,
+        305
+      ],
+      "meshCols": 8,
+      "meshRows": 6,
+      "src": "./characters/shiki/parts/mouth_lip_open.png",
+      "bounds": {
+        "x": 415,
+        "y": 296,
+        "w": 32,
+        "h": 21
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "mouth_pout",
+      "name": "Mouth Pout",
+      "nameZh": "嘟嘴",
+      "group": "face",
+      "zIndex": 36,
+      "pivot": [
+        431,
+        305
+      ],
+      "meshCols": 8,
+      "meshRows": 6,
+      "src": "./characters/shiki/parts/mouth_pout.png",
+      "bounds": {
+        "x": 423,
+        "y": 298,
+        "w": 16,
+        "h": 14
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "mouth_closed",
+      "name": "Mouth Closed",
+      "nameZh": "浅笑唇线",
+      "group": "face",
+      "zIndex": 37,
+      "pivot": [
+        431,
+        305
+      ],
+      "meshCols": 8,
+      "meshRows": 4,
+      "src": "./characters/shiki/parts/mouth_closed.png",
+      "bounds": {
+        "x": 414,
+        "y": 299,
+        "w": 34,
+        "h": 12
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "brow_R",
+      "name": "Brow R",
+      "nameZh": "右眉",
+      "group": "face",
+      "zIndex": 38,
+      "pivot": [
+        374,
+        177
+      ],
+      "meshCols": 8,
+      "meshRows": 3,
+      "src": "./characters/shiki/parts/brow_R.png",
+      "bounds": {
+        "x": 330,
+        "y": 166,
+        "w": 77,
+        "h": 30
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "brow_L",
+      "name": "Brow L",
+      "nameZh": "左眉",
+      "group": "face",
+      "zIndex": 39,
+      "pivot": [
+        486,
+        177
+      ],
+      "meshCols": 8,
+      "meshRows": 3,
+      "src": "./characters/shiki/parts/brow_L.png",
+      "bounds": {
+        "x": 452,
+        "y": 165,
+        "w": 75,
+        "h": 27
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "hair_side_R",
+      "name": "Hair Side R",
+      "nameZh": "右鬓发",
+      "group": "hair",
+      "zIndex": 40,
+      "pivot": [
+        312,
+        175
+      ],
+      "meshCols": 10,
+      "meshRows": 14,
+      "src": "./characters/shiki/parts/hair_side_R.png",
+      "bounds": {
+        "x": 261,
+        "y": 154,
+        "w": 160,
+        "h": 240
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "hair_side_L",
+      "name": "Hair Side L",
+      "nameZh": "左鬓长发",
+      "group": "hair",
+      "zIndex": 41,
+      "pivot": [
+        536,
+        175
+      ],
+      "meshCols": 12,
+      "meshRows": 28,
+      "src": "./characters/shiki/parts/hair_side_L.png",
+      "bounds": {
+        "x": 457,
+        "y": 153,
+        "w": 124,
+        "h": 644
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "hair_bangs",
+      "name": "Hair Bangs",
+      "nameZh": "刘海与顶发",
+      "group": "hair",
+      "zIndex": 42,
+      "pivot": [
+        431,
+        101
+      ],
+      "meshCols": 18,
+      "meshRows": 16,
+      "src": "./characters/shiki/parts/hair_bangs.png",
+      "bounds": {
+        "x": 273,
+        "y": 30,
+        "w": 298,
+        "h": 259
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "headdress_snow",
+      "name": "Headdress Snow",
+      "nameZh": "雪晶发饰",
+      "group": "accessory",
+      "zIndex": 43,
+      "pivot": [
+        317,
+        165
+      ],
+      "meshCols": 8,
+      "meshRows": 8,
+      "src": "./characters/shiki/parts/headdress_snow.png",
+      "bounds": {
+        "x": 277,
+        "y": 90,
+        "w": 104,
+        "h": 139
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "headdress_feathers",
+      "name": "Headdress Feathers",
+      "nameZh": "冰羽发饰",
+      "group": "accessory",
+      "zIndex": 44,
+      "pivot": [
+        556,
+        124
+      ],
+      "meshCols": 8,
+      "meshRows": 10,
+      "src": "./characters/shiki/parts/headdress_feathers.png",
+      "bounds": {
+        "x": 543,
+        "y": 0,
+        "w": 98,
+        "h": 216
+      },
+      "visible": true,
+      "opacity": 1
+    }
+  ]
+}

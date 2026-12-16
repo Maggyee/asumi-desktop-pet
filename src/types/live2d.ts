@@ -136,6 +136,9 @@ export interface PhysicsExternalForce {
   gravityY: number;
   impulseX: number;
   impulseY: number;
+  ribbonImpulseX?: number;
+  skirtImpulseX?: number;
+  preserveGaze?: boolean;
 }
 
 export type TrackingMode = 'manual' | 'cursor' | 'gyro' | 'demo' | 'webcam';
@@ -164,6 +167,7 @@ export interface FaceTrackingConfig {
   mode: TrackingMode;
   mirror: boolean;
   privacyMode: boolean;
+  petBlinkThreshold?: number;
   smoothing: number;
   headSensitivity: number;
   eyeSensitivity: number;
@@ -273,6 +277,15 @@ export interface HoloCardSettings {
   /** When true (default), freezes the character pose cleanly inside the card/acrylic brick. */
   freezeSubject: boolean;
   immersive: boolean;
+}
+
+// Optional, transient pose for the pet. Shift and drop are fractions of
+// the portrait height. Forearm flexion is measured in radians.
+export interface MusicOffsets {
+  shift: number;
+  drop: number;
+  elbowL: number;
+  elbowR: number;
 }
 
 export interface RenderOptions {

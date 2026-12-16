@@ -97,6 +97,14 @@ function parseCharacterPack(raw: unknown, sourcePath: string): CharacterPack {
     alpha: asNumber(raw.render.bangsShadow.alpha, `${sourcePath}.render.bangsShadow.alpha`),
     offsetY: asNumber(raw.render.bangsShadow.offsetY, `${sourcePath}.render.bangsShadow.offsetY`),
   };
+  const outwardArmScale = raw.render.outwardArmScale === undefined ? undefined :
+    asNumber(raw.render.outwardArmScale, `${sourcePath}.render.outwardArmScale`);
+  if (outwardArmScale !== undefined && (outwardArmScale < 0 || outwardArmScale > 1)) {
+    throw new Error(`Expected render.outwardArmScale in [0, 1] in ${sourcePath}`);
+  }
+  const portraitHeight = raw.render.portraitHeight === undefined ? undefined :
+    asNumber(raw.render.portraitHeight, `${sourcePath}.render.portraitHeight`);
+  if (portraitHeight !== undefined && portraitHeight <= 0) throw new Error('Invalid portrait height');
   let eyeGaze: CharacterPack['render']['eyeGaze'];
   if (raw.render.eyeGaze !== undefined) {
     if (!isRecord(raw.render.eyeGaze)) {
@@ -104,6 +112,10 @@ function parseCharacterPack(raw: unknown, sourcePath: string): CharacterPack {
     }
     const gaze = raw.render.eyeGaze;
     eyeGaze = {
+      lowerLidLift: gaze.lowerLidLift === undefined ? undefined :
+        asNumber(gaze.lowerLidLift, `${sourcePath}.render.eyeGaze.lowerLidLift`),
+      upperLidDrop: gaze.upperLidDrop === undefined ? undefined :
+        asNumber(gaze.upperLidDrop, `${sourcePath}.render.eyeGaze.upperLidDrop`),
       irisX: asNumber(gaze.irisX, `${sourcePath}.render.eyeGaze.irisX`),
       irisUpY: asNumber(gaze.irisUpY, `${sourcePath}.render.eyeGaze.irisUpY`),
       irisDownY: asNumber(gaze.irisDownY, `${sourcePath}.render.eyeGaze.irisDownY`),
@@ -145,7 +157,7 @@ function parseCharacterPack(raw: unknown, sourcePath: string): CharacterPack {
     assetBase,
     rigUrl: `${assetBase}/${rigFile}`,
     avatar: { candidates, badgeStyle },
-    render: { bangsShadow, eyeGaze },
+    render: { bangsShadow, eyeGaze, portraitHeight, outwardArmScale, backHairDrape: raw.render.backHairDrape === true },
     props,
     license,
     i18n,

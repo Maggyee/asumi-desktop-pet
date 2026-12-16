@@ -374,9 +374,9 @@ export function createAtomicPackWriter(targetDir, packId, width, height) {
 
   function registerPart({
     id, name, nameZh, group, png, pivotPx, meshCols = 8, meshRows = 8,
-    clipBy, opacity = 1, visible = true, includeInSanity = true,
+    clipBy, opacity = 1, visible = true, includeInSanity = true, sanityMask, pad = 2,
   }) {
-    const bounds = cropAndSave(png, id, 2);
+    const bounds = cropAndSave(png, id, pad);
     const meta = {
       id,
       name,
@@ -394,8 +394,10 @@ export function createAtomicPackWriter(targetDir, packId, width, height) {
     if (clipBy) meta.clipBy = clipBy;
     partsMeta.push(meta);
     if (includeInSanity && visible && opacity > 0) {
-      for (let i = 0; i < width * height * 4; i += 4) {
-        const sa = (png.data[i + 3] / 255) * opacity;
+      for (let i = 0; i < png.data.length; i += 4) {
+        // Preview the renderer's clip without baking it into the moving layer.
+        const mask = sanityMask ? sanityMask.data[i + 3] / 255 : 1;
+        const sa = (png.data[i + 3] / 255) * opacity * mask;
         if (sa <= 0.001) continue;
         const da = compositePng.data[i + 3] / 255;
         const oa = sa + da * (1 - sa);

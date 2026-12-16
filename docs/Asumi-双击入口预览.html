@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>明日海 · 双击入口预览</title>
+<style>
+:root{color-scheme:dark;font:15px/1.55 system-ui,"Noto Sans CJK SC",sans-serif;--ink:#eeeef7;--dim:#acaebf;--accent:#c4caff;--line:#42424c;--surface:#2a2a31}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 71% 43%,#333651,transparent 49%),#191a22;color:var(--ink);min-height:100vh;display:grid;place-items:center}
+main{width:min(960px,94vw);padding:24px 0}
+header,footer,.row,nav,.choice,.bar,.pair{display:flex;align-items:center;gap:8px}
+header,footer,.bar,.row{justify-content:space-between}
+header,footer{flex-wrap:wrap}
+h1{font-size:22px;letter-spacing:.04em;margin:0;font-weight:600}
+small,footer,p{font-size:13px;color:var(--dim)}
+p{margin:5px 0}
+button{border:0;color:var(--ink);background:transparent;line-height:1.4;font:inherit;font-weight:500;font-size:14px;cursor:pointer;border-radius:10px;padding:8px 12px}
+button:hover{background:#ffffff14}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+nav{background:#191a23cc;padding:5px;border:1px solid #41424e;border-radius:14px;gap:3px}
+nav button{color:#c0c2d0;padding:7px 17px}
+nav button[aria-pressed=true]{background:#404355;color:#e1e5ff}
+.stage{min-height:500px;display:grid;grid-template-columns:minmax(330px,390px) minmax(270px,360px);gap:12px;align-items:center;justify-content:center;position:relative;overflow:hidden;margin-top:12px;border-bottom:1px solid #444651}
+#pet{height:470px;width:100%;padding:0;align-self:end;cursor:pointer}
+#pet:hover{background:none}
+#pet img{display:block;margin:auto;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none}
+#pet:focus-visible{outline-offset:-3px}
+#controls{display:flex;flex-direction:column;align-items:flex-end;position:relative;gap:16px;padding:12px 0}
+.bubble{background:#eeeffd;color:#29293b;border-radius:19px 19px 6px 19px;padding:11px 18px;font-size:15px;max-width:94%;position:relative;box-shadow:0 5px 24px #09071620}
+.bubble:after{content:"";position:absolute;width:13px;height:13px;right:-6px;bottom:7px;transform:rotate(-15deg);background:inherit;clip-path:polygon(0 0,100% 100%,0 86%)}
+.panel{background:var(--surface);width:100%;border:1px solid #4a4a57;border-radius:20px;box-shadow:0 18px 46px #090a1844;padding:9px 16px 15px}
+.bar{gap:5px;min-height:36px}
+.bar strong{font-size:15px;font-weight:600}
+.bar{cursor:grab;touch-action:none;user-select:none}.bar:active{cursor:grabbing}.grip{background:radial-gradient(circle,#9191a4 1.2px,transparent 1.5px) 0 0/5px 5px;width:10px;height:15px;margin-right:6px}
+#close{margin-left:auto;font:22px/1 system-ui;padding:4px;width:31px;height:31px;color:#cdcdd9}
+#close:hover{background:#b93e49;color:white}
+#work{margin-top:6px;border-top:1px solid var(--line);padding-top:8px}
+#work .row{padding:3px 0;font-size:14px}
+.dot{display:inline-block;width:8px;height:8px;margin:0 9px 2px 2px;border-radius:50%;background:#8baaff}
+.rose{background:#d6a2fc}
+#want{background:#3c3d4c;color:#e5e6ff;width:100%;margin:9px 0 2px}
+#want[aria-pressed=true]{color:#cacdf4;background:#35363e}
+.block{margin-top:9px;border-top:1px solid var(--line);padding-top:10px}
+.choice button{font-size:13px;background:#393942;flex:1;padding:6px}
+.choice button[aria-pressed=true]{color:#e3e5ff;background:#50536c}
+.choice{margin:7px 0 10px}
+.pair button{flex:auto}
+.primary{background:var(--accent);color:#24263d;font-weight:600}
+.primary:hover{background:#d7dcff}
+.soft{background:#383842}
+#time{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;color:#dcdeff}
+#opening{color:var(--accent);border:1px solid #65677f}
+#tip{min-height:22px;color:#c4c6d8;text-align:center}
+footer{margin-top:14px}
+footer .pair button{font-size:13px;color:#cacffa}
+#next{border:1px solid #5f6071}
+[hidden]{display:none!important}
+@media(max-width:750px){main{width:calc(100vw - 40px);padding:16px 0} .bar{cursor:default;touch-action:auto}.grip{display:none}header{justify-content:center;gap:14px}h1{font-size:19px;text-align:center} .stage{display:flex;flex-direction:column-reverse;min-height:0;gap:0;padding-bottom:8px}#controls{width:min(390px,100%);margin:auto}#pet{height:240px}#controls .bubble:after{right:34px;bottom:auto;top:-8px;transform:rotate(-90deg)}footer{justify-content:center} .panel{padding:8px 12px 12px}nav button{padding:6px 11px}}
+</style>
+<main>
+<header>
+ <div><h1>明日海的双击入口</h1><p>本地交互预览 · 任务与提醒均为模拟</p></div>
+ <nav aria-label="切换预览场景"><button data-scene="idle">日常</button><button data-scene="work">工作中</button><button data-scene="game">全屏游戏</button></nav>
+</header>
+<div class="stage">
+ <div id="controls">
+  <div class="bubble" id="bubble" role="status"></div>
+  <section class="panel" aria-label="双击后打开的操作面板" id="panel">
+   <div class="bar"><i class="grip"></i><strong>明日海</strong><small id="caption"></small><button aria-label="关闭面板" id="close">×</button></div>
+   <div id="work">
+    <div class="row"><span><i class="dot"></i>Codex</span><span id="codex"></span></div>
+    <div class="row"><span><i class="dot rose"></i>AGY</span><span id="agy"></span></div>
+    <button id="want"></button>
+   </div>
+   <div class="block" id="timepicker">
+    <div class="row"><strong>专注时长</strong><small>沿用上次选择</small></div>
+    <div class="choice" aria-label="专注时长"><button data-min="15">15 分钟</button><button data-min="25">25 分钟</button><button data-min="45">45 分钟</button></div>
+   </div>
+   <div class="row block" id="running" hidden><span id="time"></span><div><button id="pause">暂停</button><button id="stop">结束本轮</button></div></div>
+   <div class="pair"><button class="primary" id="start">开始专注</button><button class="soft" id="water">10 分钟后提醒喝水</button></div>
+  </section>
+  <button id="opening" hidden>打开快捷操作</button>
+ </div>
+ <button id="pet" aria-label="双击明日海或按回车切换面板"><img src="./Asumi-校服近景.png" alt="锦明日海 · 校服"></button>
+</div>
+<footer><div>双击角色可开关面板，按 Esc 收起。预览不会修改桌宠。</div><div class="pair"><button id="reset">重置</button><button id="next"></button></div></footer>
+<p id="tip"></p>
+</main>
+<script>
+const $=s=>document.getElementById(s);
+let mode,selected,open,remain,paused,water,phase,filter,line,until;
+function reset(){
+ $('panel').style.translate='';mode='idle';selected=25;open=true;remain=water=phase=until=0;paused=filter=false;line='';render()
+}
+function enter(m){
+ if(mode===m)return;
+ if(mode==='game'){phase=2;say('刚才两边的任务都结束啦。')}
+ else if(m==='work')phase=0;
+ if(mode!=='game'||m==='idle')line='';mode=m;open=m!=='game';render()
+}
+function say(text){line=text;until=Date.now()+3400}
+function clock(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function toggle(){if(mode!=='game'){open=!open;render()}}
+function updateTimers(){
+ $('time').textContent=clock(remain)+(paused?' · 已暂停':'');
+ $('water').textContent=water?'喝水 '+clock(water)+' · 取消':'10 分钟后提醒喝水';
+}
+function render(){
+ const game=mode==='game',work=mode==='work';
+ $('pet').disabled=game;
+ document.querySelectorAll('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scene===mode));
+ document.querySelectorAll('[data-min]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.min===selected));
+ $('panel').hidden=!open||game;$('opening').hidden=open||game;
+ $('work').hidden=!work;$('bubble').hidden=game;
+ $('codex').textContent=['正在处理','等待你确认','本轮已结束'][phase];
+ $('agy').textContent=phase?'本轮已结束':'正在处理';
+ $('want').hidden=phase!==0;
+ $('want').textContent=filter?'✓ 只在需要我时提醒':'只在需要我时提醒';
+ $('want').setAttribute('aria-pressed',filter);
+ $('caption').textContent=work?'· 工作联动':'· 快捷操作';
+ $('running').hidden=!remain;$('timepicker').hidden=$('start').hidden=!!remain;
+ $('pause').textContent=paused?'继续':'暂停';
+ $('next').textContent=game?'模拟退出全屏':work?['模拟收到确认请求','模拟在助手中处理完毕','重新演示任务'][phase]:'模拟开始工作';
+ $('tip').textContent=game?'游戏中只保留角色。模拟退出全屏，查看错过的任务状态。':work?['两位助手各占一行。试试只在需要时提醒。','确认操作仍在原助手中完成，桌宠只提醒。','任务已结束。这里没有判断它们是否成功。'][phase]:'试试选一个专注时长，结束后再次打开面板。';
+ $('bubble').textContent=(line&&Date.now()<until)?line:work?
+ ['我陪你等，有消息再叫你。','Codex 在等你确认，回去看一下吧。','刚才两边的任务都结束啦。'][phase]:
+ (remain?(paused?'先歇一会儿吧。':'好，这一段时间我陪你。'):'今天想先做点什么？');
+ if(work&&filter&&phase!==1&&!(line&&Date.now()<until))$('bubble').hidden=true;
+ updateTimers()
+}
+document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>enter(b.dataset.scene));
+document.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{selected=+b.dataset.min;render()});
+$('close').onclick=$('opening').onclick=$('pet').ondblclick=toggle;
+$('pet').onclick=e=>{if(e.detail===0)toggle()};
+const bar=document.querySelector('.bar');
+let start;
+bar.onpointerdown=e=>{
+ if(e.button!==0||e.target.closest('button')||innerWidth<=750)return;
+ const rect=$('panel').getBoundingClientRect(),bounds=document.querySelector('.stage').getBoundingClientRect();
+ const [x,y]=$('panel').style.translate.split(' ').map(parseFloat);
+ start={id:e.pointerId,x:e.clientX,y:e.clientY,dx:x||0,dy:y||0,
+  minX:bounds.left-rect.left,maxX:bounds.right-rect.right,minY:bounds.top-rect.top,maxY:bounds.bottom-rect.bottom};
+ bar.setPointerCapture(e.pointerId);
+};
+bar.onpointermove=e=>{
+ if(!start||e.pointerId!==start.id)return;
+ const x=start.dx+Math.min(start.maxX,Math.max(start.minX,e.clientX-start.x));
+ const y=start.dy+Math.min(start.maxY,Math.max(start.minY,e.clientY-start.y));
+ $('panel').style.translate=x+'px '+y+'px';
+};
+bar.onlostpointercapture=()=>{start=null};
+window.onresize=()=>{$('panel').style.translate=''};
+new ResizeObserver(()=>{$('panel').style.translate=''}).observe($('panel'));
+document.onkeydown=e=>{if(e.key==='Escape'&&open)toggle()};
+$('start').onclick=()=>{remain=selected*60;paused=false;say('好，陪你专注 '+selected+' 分钟。');render()};
+$('pause').onclick=()=>{paused=!paused;line='';render()};
+$('stop').onclick=()=>{remain=0;paused=false;say('下次还按 '+selected+' 分钟来。');render()};
+$('water').onclick=()=>{water=water?0:600;say(water?'十分钟后叫你喝水。':'好，喝水提醒取消了。');render()};
+$('want').onclick=()=>{filter=!filter;line='';render()};
+$('next').onclick=()=>{if(mode!=='work')enter('work');else{line='';phase=(phase+1)%3;render()}};
+$('reset').onclick=reset;
+setInterval(()=>{
+ if(mode==='game')return;
+ let change=false;
+ if(remain&&!paused&&!--remain){say('这一轮结束了，休息一下吧。');change=true}
+ if(water&&!--water){say('该喝水啦。');change=true}
+ if(line&&Date.now()>=until){line='';change=true}
+ if(change)render();else updateTimers();
+},1000);
+reset();
+</script>
+</html>

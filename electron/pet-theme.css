@@ -1,0 +1,34 @@
+:root {
+  color-scheme: light;
+  --ground: #f0eff4; --base: #faf9fc; --ink: #222229; --muted: #606069; --line: #dedee4;
+  --hover: #eeeef3; --selected: #e3e3eb; --accent: #505c9d; --danger: #aa3235;
+  background: var(--base); color: var(--ink);
+  font: 14px/1.5 system-ui, "Noto Sans CJK SC", sans-serif;
+}
+/* Match the dark GTK popover and its system accent. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ground: #1f1f25; --base: #29292f; --ink: #e4e1e9; --muted: #b7b6c1; --line: #424249;
+    --hover: #35353c; --selected: #42424c; --accent: #bcc3ff; --danger: #ffb4ab;
+  }
+}
+#dismiss { flex: none; color: var(--ink); width: 30px; height: 30px; display: grid; place-items: center; padding: 0 }
+#dismiss:hover { background: #b93e49; color: white }
+
+/* Keep the root transparent even in dark mode. The body paints the only surface. */
+html:root { background: transparent; overflow: hidden }
+body {
+  border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+  background: var(--base); background-clip: padding-box;
+}
+header { cursor: grab; -webkit-app-region: drag }
+header button { -webkit-app-region: no-drag }
+body.manual-drag header { -webkit-app-region: no-drag; touch-action: none }
+header:active { cursor: grabbing }
+.handle {
+  flex: none; width: 10px; height: 16px; opacity: .7; color: var(--muted);
+  background: radial-gradient(circle, currentColor 1.1px, transparent 1.4px) 0 0/5px 5px;
+}
+/* Prevent the transparent document canvas from inheriting the body's fill. */
+html:root { background-image: linear-gradient(transparent, transparent); contain: paint }

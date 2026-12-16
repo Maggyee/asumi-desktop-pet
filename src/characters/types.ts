@@ -16,6 +16,9 @@ export interface CharacterPackCopy {
 }
 
 export interface EyeGazeConfig {
+  /** Vertical lash travel in rig pixels. Omit to use the legacy static lower lid. */
+  lowerLidLift?: number;
+  upperLidDrop?: number;
   irisX: number;
   irisUpY: number;
   irisDownY: number;
@@ -34,6 +37,12 @@ export interface CharacterRenderConfig {
     offsetY: number;
   };
   eyeGaze?: EyeGazeConfig;
+  /** Reduce outward shoulder rotation for wide sleeves or outstretched hands. Defaults to 1. */
+  outwardArmScale?: number;
+  /** Height in rig pixels before extending the sheet down to the shoes. */
+  portraitHeight?: number;
+  /** Release head rotation gradually along long, loose back hair. */
+  backHairDrape?: boolean;
 }
 
 export interface CharacterAvatarConfig {

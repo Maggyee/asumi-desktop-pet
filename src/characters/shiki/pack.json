@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "shiki",
+  "order": -0.5,
+  "accent": "#94A7F0",
+  "assetBase": "./characters/shiki",
+  "rig": "rig.json",
+  "avatar": {
+    "candidates": ["avatar.png", "parts/face_base.png"],
+    "badgeStyle": "portrait"
+  },
+  "render": {
+    "portraitHeight": 1152,
+    "bangsShadow": { "alpha": 0.055, "offsetY": 4.5 },
+    "outwardArmScale": 0.24,
+    "backHairDrape": true,
+    "eyeGaze": {
+      "lowerLidLift": 17,
+      "upperLidDrop": 26,
+      "irisX": 5.6,
+      "irisUpY": 2.8,
+      "irisDownY": 3.4,
+      "pupilX": 6,
+      "pupilUpY": 3,
+      "pupilDownY": 3.8,
+      "highlightMainX": 6.1,
+      "highlightMainY": 3.5,
+      "highlightSubX": 4.9,
+      "highlightSubY": 2.8
+    }
+  },
+  "license": "Personal-FanArt-NonCommercial",
+  "i18n": {
+    "zh-CN": {
+      "name": "雪景四季",
+      "studioTitle": "雪景四季 Studio",
+      "tagline": "锦明日海的虚拟主播形态 · 45 件 Live2D 模型",
+      "featureHint": "红瞳追视、冰羽耳机与音符裙摆",
+      "keywords": "雪景四季 锦明日海 主播 直播 耳机 shiki asumi vtuber 切换角色"
+    },
+    "zh-TW": {
+      "name": "雪景四季",
+      "studioTitle": "雪景四季 Studio",
+      "tagline": "錦明日海的虛擬主播形態 · 45 件 Live2D 模型",
+      "featureHint": "紅瞳追視、冰羽耳機與音符裙襬",
+      "keywords": "雪景四季 錦明日海 主播 直播 耳機 shiki asumi vtuber 切換角色"
+    },
+    "en": {
+      "name": "Shiki",
+      "studioTitle": "Shiki Studio",
+      "tagline": "Asumi’s VTuber persona · 45-part Live2D rig",
+      "featureHint": "Ruby eyes, feathered headphones and a musical skirt",
+      "keywords": "shiki asumi vtuber headphones music switch character"
+    },
+    "ja": {
+      "name": "雪景シキ",
+      "studioTitle": "雪景シキ Studio",
+      "tagline": "錦あすみのVTuber姿 · 45パーツ Live2D",
+      "featureHint": "赤い瞳、羽根付きヘッドホンと音符のスカート",
+      "keywords": "雪景シキ 雪景四季 錦あすみ shiki vtuber キャラ切替"
+    },
+    "ko": {
+      "name": "시키",
+      "studioTitle": "시키 Studio",
+      "tagline": "아스미의 버튜버 모습 · 45파트 Live2D",
+      "featureHint": "붉은 눈, 깃털 헤드폰과 음표 치마",
+      "keywords": "시키 아스미 shiki vtuber 캐릭터 전환"
+    }
+  }
+}

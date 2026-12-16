@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>桌宠对话</title>
+<link rel="stylesheet" href="pet-chat.css">
+<header title="拖动标题栏移动窗口">
+  <span class="handle" aria-hidden="true"></span>
+  <img draggable="false" id="avatar" src="tray-icon.png" alt="">
+  <div class="identity"><strong id="name">桌宠</strong><small id="detail"></small><small id="topic"></small></div>
+    <button id="expand" title="完整对话与设置" aria-label="完整对话与设置">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 2h5v5M2 9v5h5M14 2 9 7m-7 7 5-5"/></svg>
+    </button>
+  <button id="fold" title="收成小输入框" aria-label="收成小输入框">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 6h5V1m4 14v-5h5M6 6 1 1m9 9 5 5"/></svg>
+  </button>
+  <button id="switch">接口设置</button>
+  <button id="clear">清空</button>
+  <button id="dismiss" title="关闭并清空本次对话 (Esc)" aria-label="关闭对话">
+    <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+      <path d="m3 3 10 10M3 13 13 3"/>
+    </svg>
+  </button>
+</header>
+<nav aria-label="聊天来源">
+  <button data-source="local">本地</button>
+  <button data-source="api">纯文字 API</button>
+  <button data-source="codex">Codex</button>
+  <button data-source="agy">AGY</button>
+</nav>
+<section id="api" hidden>
+  <h2>连接文字接口</h2>
+  <p>支持 OpenAI 兼容的 Chat Completions 接口。配置和密钥仅在本次桌宠运行期间保留。</p>
+  <label>接口地址<input id="endpoint" type="url" maxlength="1024" autocomplete="off" placeholder="https://api.openai.com/v1"></label>
+  <label>模型名称<input id="model" type="text" maxlength="150" autocomplete="off" placeholder="填写服务商提供的模型 ID"></label>
+  <label>API 密钥<input id="secret" type="password" maxlength="2048" autocomplete="off" placeholder="仅发往上方接口"></label>
+  <label class="check"><input id="stream" type="checkbox" checked>流式显示回复</label>
+  <div class="actions"><button id="forget">移除接口</button><button class="primary" id="save">使用此接口</button></div>
+  <small id="invalid" role="alert"></small>
+</section>
+<section id="consent" hidden>
+  <h2>使用本机助手聊天</h2>
+  <p>用已登录的 Codex 或 AGY 回复。只在你点击发送后启动所选助手，可能消耗账号额度。</p>
+  <p>助手在独立空目录运行，并限制命令和工具。CLI 仍可能加载自己的上下文或保存会话。只想发送纯文字时，请选择 API。</p>
+  <button id="allow" class="primary">本次运行允许助手聊天</button>
+</section>
+<main hidden>
+  <div id="thread" role="log" aria-label="聊天内容" tabindex="0"></div>
+  <div id="confirm" hidden><span id="question">清空当前窗口的对话？</span><button id="no">取消</button><button id="yes">确认清空</button></div>
+  <div id="book" hidden>
+    <div class="book-title"><strong>这次想告诉她什么？</strong><button id="manage">管理</button><button id="finish">完成</button></div>
+    <div id="entries"></div>
+    <small>只发送勾选项，下一条要重新选。</small>
+  </div>
+  <div id="replies" aria-label="接着聊"></div>
+  <div id="composer">
+    <textarea id="draft" maxlength="2000" rows="2" placeholder="和我说说吧…" aria-label="消息"></textarea>
+    <div class="actions">
+      <label class="check" id="history"><input type="checkbox" id="context">最近 6 轮</label>
+      <button id="useMemory">选择记忆</button>
+      <button id="tools">快捷操作</button>
+      <button id="notebook">我的记忆</button>
+      <button id="send" class="primary" disabled>发送</button>
+    </div>
+    <div id="quick">
+      <select id="source" aria-label="回复来源">
+        <option value="local">本地</option><option value="api">API</option>
+        <option value="codex">Codex</option><option value="agy">AGY</option>
+      </select>
+      <div id="suggestions"></div>
+      <span id="hint" role="status"></span>
+    </div>
+  </div>
+  <small id="foot">Enter 发送 · Shift + Enter 换行 · 关闭窗口清空对话</small>
+</main>
+</html>

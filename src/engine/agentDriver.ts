@@ -10,6 +10,7 @@ import {
   getKeyframesDurationSec,
   sampleSemanticStateMotion,
 } from './agentTimeline.ts';
+import type { PetAgentCommand } from '../types/petBridge.ts';
 import type { ParamId, ParamValues } from '../types/live2d.ts';
 import type {
   AgentClientCapabilities,
@@ -86,6 +87,7 @@ export interface AgentDriverHooks {
   onExpression?: (expressionId: string) => void;
   onProps?: (props: Record<string, boolean>) => void;
   onCharacter?: (characterId: string) => void;
+  onEvent?: (requestId: string, event: AgentEventKind) => void;
   onStateChange?: (state: AgentSemanticState) => void;
 }
 
@@ -258,6 +260,7 @@ export class AgentDriverEngine {
         working[paramId] = lerp(working[paramId], snapVal, weight);
       }
       if (this.blendOutRemaining <= 0.0001) {
+        this.blendOutRemaining = 0;
         this.blendOutParams = null;
         if (this.semanticState === 'idle') {
           this.lastAppliedParams = {};
@@ -268,6 +271,53 @@ export class AgentDriverEngine {
 
     return touched;
   }
+
+  // Standalone sessions accept only these in-memory presets. They cannot
+  // enter the development bridge's audio, recording or character paths.
+  public runPetCommand(cmd: PetAgentCommand): void {
+    this.interrupt(undefined, true);
+    if (cmd.kind === 'stop') return;
+    if (cmd.kind === 'state') {
+      this.applyStateCommand(cmd.requestId, { state: cmd.state });
+      return;
+    }
+    const peak = {
+      nod: { ParamAngleY: -12, ParamBodyAngleY: -3 },
+      tilt: { ParamAngleZ: 9, ParamBodyAngleZ: 3 },
+      celebrate: { ParamAngleY: 7, ParamBodyAngleY: 4, ParamArmL: 0.5, ParamArmR: 0.5 },
+    }[cmd.action];
+    const neutral = Object.fromEntries(Object.keys(peak).map(key => [key, 0]));
+    void this.startClip({ requestId: cmd.requestId, allowAudio: false, allowRecord: false,
+      payload: { keyframes: [
+        { t: 0, params: neutral }, { t: 0.28, params: peak }, { t: 0.74, params: neutral },
+      ] },
+    });
+  }
+
+  // Use offsets in the pet so a nod starts at the current cursor pose.
+  public samplePet(working: ParamValues, dt: number, freeHead: boolean) {
+    if (!this.isActive()) return;
+    const pose = this.petOffsets ??= { ...working };
+    for (const key in pose) pose[key as ParamId] = 0;
+    this.sample(pose, dt);
+    for (const key in pose) {
+      const id = key as ParamId;
+      if (!pose[id]) continue;
+      const body = id.startsWith('ParamBody') || id.startsWith('ParamArm');
+      if (!body && !freeHead) continue;
+      const max = id.startsWith('ParamAngle') ? 30 : id.startsWith('ParamBody') ? 12 : 1;
+      working[id] = clamp(working[id] + pose[id] * (freeHead ? 1 : 0.65), -max, max);
+    }
+  }
+
+  public resetPetMotion(): void {
+    this.interrupt(undefined, true);
+    this.lastAppliedParams = {};
+    this.blendOutRemaining = 0;
+    this.blendOutParams = null;
+  }
+
+  private petOffsets?: ParamValues;
 
   public interrupt(requestId?: string, resetState = false): void {
     this.clipSeq += 1;
@@ -357,6 +407,7 @@ export class AgentDriverEngine {
       detail?: string;
     } = {}
   ): void {
+    if (fields.requestId) this.hooks.onEvent?.(fields.requestId, event);
     this.sendMessage({
       type: 'event',
       event,

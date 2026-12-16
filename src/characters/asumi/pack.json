@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "asumi",
+  "order": -1,
+  "accent": "#60A5FA",
+  "assetBase": "./characters/asumi",
+  "rig": "rig.json",
+  "avatar": {
+    "candidates": ["avatar.png", "parts/face_base.png"],
+    "badgeStyle": "portrait"
+  },
+  "render": {
+    "portraitHeight": 1152,
+    "outwardArmScale": 0.57,
+    "bangsShadow": {
+      "alpha": 0.06,
+      "offsetY": 5.0
+    },
+    "eyeGaze": {
+      "lowerLidLift": 12.0,
+      "upperLidDrop": 21.0,
+      "irisX": 5.2,
+      "irisUpY": 2.6,
+      "irisDownY": 3.2,
+      "pupilX": 5.8,
+      "pupilUpY": 3.0,
+      "pupilDownY": 3.6,
+      "highlightMainX": 5.8,
+      "highlightMainY": 3.4,
+      "highlightSubX": 4.4,
+      "highlightSubY": 2.6
+    }
+  },
+  "license": "Personal-FanArt-NonCommercial",
+  "i18n": {
+    "zh-CN": {
+      "name": "锦明日海",
+      "studioTitle": "锦明日海 Studio",
+      "tagline": "冬装雪花斗篷 · 45 件 Live2D 精模",
+      "featureHint": "冰蓝长鬓发、双毛球挂绳与雪花百褶裙三段物理联动",
+      "keywords": "锦明日海 锦亚澄 asumi nishiki 雪景四季 冬装 斗篷 雪花 换角色 switch character"
+    },
+    "zh-TW": {
+      "name": "錦明日海",
+      "studioTitle": "錦明日海 Studio",
+      "tagline": "冬裝雪花斗篷 · 45 件 Live2D 精模",
+      "featureHint": "冰藍長鬢髮、雙毛球掛繩與雪花百褶裙三段物理連動",
+      "keywords": "錦明日海 錦亞澄 asumi nishiki 雪景四季 冬裝 斗篷 雪花 換角色 switch character"
+    },
+    "en": {
+      "name": "Nishiki Asumi",
+      "studioTitle": "Asumi Studio",
+      "tagline": "Winter Snowflake Cape · 45-Part Live2D Rig",
+      "featureHint": "Ice-blue framing locks, dangling pom-pom cords & snowflake pleated skirt physics",
+      "keywords": "asumi nishiki winter cape snowflake live2d switch character"
+    },
+    "ja": {
+      "name": "錦あすみ",
+      "studioTitle": "あすみ Studio",
+      "tagline": "冬服雪の結晶ケープ · 45パーツ Live2D",
+      "featureHint": "アイスブルーの横髪・ポンポン紐・雪柄スカートの物理連動",
+      "keywords": "錦あすみ あすみ asumi 雪景シキ 冬服 ケープ キャラ切替"
+    },
+    "ko": {
+      "name": "니시키 아스미",
+      "studioTitle": "아스미 Studio",
+      "tagline": "겨울 눈꽃 케이프 · 45파츠 Live2D",
+      "featureHint": "아이스블루 옆머리, 방울 끈, 눈꽃 주름치마 물리 연동",
+      "keywords": "아스미 니시키 asumi 겨울 케이프 눈꽃 캐릭터 전환"
+    }
+  }
+}

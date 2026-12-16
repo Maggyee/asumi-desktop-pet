@@ -234,7 +234,13 @@ export function parseRemoteCharacterPack(
     assetBase: fullAssetBaseUrl,
     rigUrl,
     avatar: { candidates, badgeStyle },
-    render: { bangsShadow, eyeGaze },
+    render: {
+      bangsShadow, eyeGaze, backHairDrape: rawRender.backHairDrape === true,
+      portraitHeight: typeof rawRender.portraitHeight === 'number' && Number.isFinite(rawRender.portraitHeight) &&
+        rawRender.portraitHeight > 0 ? rawRender.portraitHeight : undefined,
+      outwardArmScale: typeof rawRender.outwardArmScale === 'number' &&
+        rawRender.outwardArmScale >= 0 && rawRender.outwardArmScale <= 1 ? rawRender.outwardArmScale : undefined,
+    },
     props,
     license,
     i18n,
