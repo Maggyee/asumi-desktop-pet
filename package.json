@@ -12,6 +12,7 @@
     "preview": "vite preview --config config/vite.config.ts",
     "deploy": "wrangler deploy --config config/wrangler.jsonc",
     "test": "npm run test:pet",
+    "verify:pet": "node scripts/check-pet-runtime.mjs && npm run check:packs && npm test && npm run build",
     "test:pet": "node --test tests/*.test.mjs",
     "mcp:agent": "node scripts/agent-mcp-server.mjs",
     "agent:gemini-live": "node scripts/agent-gemini-live.mjs",

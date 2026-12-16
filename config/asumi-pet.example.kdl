@@ -1,0 +1,19 @@
+// Replace the example path with the absolute path of your checkout before
+// enabling autostart. Keep a single spawn-at-startup entry.
+// spawn-at-startup "/absolute/path/to/asumi-desktop-pet/start-asumi-pet.sh"
+
+window-rule {
+    match app-id="^asumi-desktop-pet$"
+    match title="^Asumi Desktop Pet$"
+    open-floating true
+    default-floating-position x=28 y=28 relative-to="bottom-right"
+    default-column-width { fixed 340; }
+    default-window-height { fixed 460; }
+    focus-ring { off; }
+    border { off; }
+    shadow { off; }
+    draw-border-with-background false
+    geometry-corner-radius 0
+    clip-to-geometry false
+    open-focused false
+}
