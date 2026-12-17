@@ -98,7 +98,6 @@ export class Live2DPhysicsEngine {
   private outParams: ParamValues = createDefaultParams();
 
   private readonly subPose = createDefaultParams();
-  get blinkingSoon() { return this.blinkPhase >= 0 || this.blinkTimer <= 0.12; }
 
   public reset(): void {
     this.hairFrontChain.reset();

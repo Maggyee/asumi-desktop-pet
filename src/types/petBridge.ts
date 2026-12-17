@@ -139,7 +139,7 @@ export interface MusicFrame {
 
 export type PetMainAction =
   | ({ type: 'music' } & MusicFrame)
-  | { type: 'work-activity'; phase: WorkPhase; text: string }
+  | { type: 'work-activity'; phase: WorkPhase; motion?: WorkPhase; text: string }
   | { type: 'tune'; beat: number }
   | { type: 'chat-pose'; phase: 'idle' | 'thinking' | 'reply' | 'message'; text: string; duration?: number; gesture?: 'nod' | 'cheer' | 'comfort' }
   | { type: 'badge-anchor'; x: number; width: number; inset: number; rightInset: number }
@@ -175,7 +175,13 @@ export interface PetElectronAPI {
   onCursorTick: (cb: (tick: PetCursorTick) => void) => () => void;
   openQuick: () => void;
   touch: (zone: 'hair' | 'left' | 'right' | 'stroke') => void;
-  bubble?: (data: { text: string; thinking: boolean; face?: { x: number; y: number; radius: number } }) => void;
+  bubble?: (data: {
+    text: string;
+    thinking: boolean;
+    style?: 'speech' | 'pill';
+    face?: { x: number; y: number; radius: number };
+    crown?: { x: number; y: number };
+  }) => void;
   agentEvent: (requestId: string, status: string) => void;
   onMainAction: (cb: (action: PetMainAction) => void) => () => void;
 }

@@ -114,7 +114,7 @@ function createQuickPanel(deps) {
       current.focus();
       deps.reposition();
     });
-    current.once('closed', () => { panel = last = null; place = false; });
+    current.once('closed', () => { panel = last = null; place = false; deps.onToggle?.(); });
     void current.loadFile(path.join(__dirname, 'pet-quick.html'));
   }
   return {

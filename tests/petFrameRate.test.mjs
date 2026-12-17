@@ -1,44 +1,77 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { petFrameRate, petFrameLoop, workBoost } from '../src/engine/petFrameRate.ts';
+import { petFrameRate, petFrameLoop } from '../src/engine/petFrameRate.ts';
 import { Live2DPhysicsEngine } from '../src/engine/physics.ts';
 import { createDefaultParams } from '../src/types/live2d.ts';
 
-test('idle steps down, blinks wake gently, capture and music stay smooth, and game caps win',()=>{
-  const rate=(ms,blink=false,work=false)=>petFrameRate(false,false,false,ms,blink,work);
-  assert.deepEqual([rate(1700),rate(4000),rate(12000),rate(13000,true),rate(15000,false,true)],[30,15,12,30,30]);
-  assert.equal(petFrameRate(false,false,true,15000,false,false),60);
-  assert.equal(petFrameRate(false,true,true,15000,false,false),30);
-  assert.equal(petFrameRate(true,false,true,0,false,false),30);
-  assert.equal(petFrameRate(true,true,true,0,false,false),15);
+function simulation() {
+  let id = 0, resets = 0;
+  const pending = new Map(), frames = [];
+  const mode = { mirror: false, powerSave: false };
+  const loop = petFrameLoop(
+    () => petFrameRate(mode.mirror, mode.powerSave),
+    (time, dt) => frames.push({ time, dt }),
+    () => resets++,
+    {
+      requestAnimationFrame(cb) { pending.set(++id, cb); return id; },
+      cancelAnimationFrame(n) { pending.delete(n); },
+    },
+  );
+  function refresh(time) {
+    assert.equal(pending.size, 1);
+    const [n, draw] = pending.entries().next().value;
+    pending.delete(n);
+    draw(time);
+  }
+  loop.run(true);
+  return { loop, mode, frames, pending, refresh, resets: () => resets };
+}
+
+test('visible desktop keeps 60 fps for 30 seconds with no input on standard and fast displays', () => {
+  for (const hz of [60, 120, 144]) {
+    const { refresh, frames } = simulation();
+    for (let second = 0; second < 30; second++) {
+      const before = frames.length;
+      for (let i = 0; i < hz; i++) refresh(500 + (second + i / hz) * 1000);
+      assert.equal(frames.length - before, 60, hz + ' Hz, second ' + second);
+    }
+  }
 });
 
-test('clock cancels both sleep and rAF on hide, resumes exactly once, and wakes on input',()=>{
-  let id=0, renders=0,resets=0;
-  const calls=new Map();
-  const schedule=cb=>{ calls.set(++id,cb);return id; };
-  const cancel=n=>calls.delete(n);
-  const clock=petFrameLoop(()=>{renders++;return 77;},()=>resets++,{
-    setTimeout:schedule,requestAnimationFrame:schedule,clearTimeout:cancel,cancelAnimationFrame:cancel,
-  });
-  clock.run(true);
-  clock.run(true);
-  assert.equal(calls.size,1);
-  const draw=calls.get(id);calls.delete(id);draw(10);
-  assert.equal(renders,1);
-  const timer=id;
-  clock.wake();
-  assert.equal(calls.size,1);
-  assert.ok(!calls.has(timer));
-  clock.run(false);
-  assert.equal(calls.size,0);
-  clock.wake();
-  assert.equal(calls.size,0);
-  clock.run(true);
-  assert.equal(resets,2);
-  const next=calls.get(id);calls.delete(id);next(200000);
-  clock.run(false);
-  assert.equal(calls.size,0);
+test('power saving and mirror caps are explicit, and leaving them restores the next desktop frame', () => {
+  for (const [mirror, powerSave, fps] of [[false, true, 30], [true, false, 30], [true, true, 15]]) {
+    const { loop, mode, refresh, frames } = simulation();
+    Object.assign(mode, { mirror, powerSave });
+    for (let i = 0; i <= 60; i++) {
+      const now = 500 + i * 1000 / 60;
+      if (mirror) loop.overlayTick(now);
+      refresh(now);
+    }
+    assert.equal(frames.length, fps + 1);
+    mode.powerSave = mode.mirror = false;
+    refresh(1500 + 1000 / 60);
+    assert.equal(frames.length, fps + 2);
+  }
+});
+
+test('hiding stops both drawing paths and resuming starts one fresh clock without catching up', () => {
+  const { loop, refresh, pending, frames, resets } = simulation();
+  loop.run(true);
+  refresh(500);
+  loop.run(false);
+  assert.equal(pending.size, 0);
+  loop.overlayTick(200000);
+  assert.equal(frames.length, 1);
+  loop.run(true);
+  loop.run(true);
+  assert.equal(resets(), 2);
+  refresh(200000);
+  assert.equal(frames.length, 2);
+  assert.equal(frames[1].dt, 1 / 60);
+  refresh(201000);
+  assert.equal(frames[2].dt, .12);
+  refresh(201001);
+  assert.equal(frames.length, 3);
 });
 
 test('twelve Hz animation integrates a full second, matching equivalent substeps without a resume spike',()=>{
@@ -64,14 +97,4 @@ test('twelve Hz animation integrates a full second, matching equivalent substeps
   const low=simulate(12),high=simulate(36);
   for (const k of Object.keys(low)) assert.ok(Math.abs(low[k]-high[k])<1e-6,k);
   simulate(15);
-});
-
-test('ongoing tool use does not keep an idle desktop awake, but a notification wakes the gesture', () => {
-  assert.ok(workBoost('idle', 'thinking') > 0);
-  assert.equal(workBoost('working', 'thinking'), 0);
-  assert.equal(workBoost('thinking', 'working'), 0);
-  assert.equal(workBoost('background', 'working'), 0);
-  assert.ok(workBoost('working', 'waiting') >= 2600);
-  assert.ok(workBoost('working', 'done') >= 1600);
-  assert.equal(workBoost('waiting', 'waiting'), 0);
 });

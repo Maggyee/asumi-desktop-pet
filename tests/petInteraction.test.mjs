@@ -40,15 +40,17 @@ test('a slow stroke smiles, while face tracking owns the head, eyes and lips', (
   assert.equal(sample(m, 1500).ParamEyeLSmile, 0);
 });
 
-test('a short tap has cooldown, long presses and cancelled pointers are ignored', () => {
+test('a second tap redirects the reaction while long presses and cancelled pointers are ignored', () => {
   const m = new PetInteraction();
   m.down(1, 6, 12, 'left', 0);
   assert.equal(m.dragOffset(1, 8, 14), null);
   m.up(1, 'left', 140, false);
   assert.ok(sample(m, 340).ParamCheekPuff > 0.75);
   m.down(2, 6, 12, 'right', 410);
-  m.up(2, 'right', 450, false);
-  assert.ok(sample(m, 560).ParamEyeBallX < 0);
+  const before = sample(m, 450);
+  assert.ok(m.up(2, 'right', 450, false));
+  assert.deepEqual(sample(m, 450), before);
+  assert.ok(sample(m, 560).ParamEyeBallX > 0);
   m.down(3, 6, 12, 'right', 1500);
   m.up(3, 'right', 2100, false);
   assert.equal(sample(m, 2110).ParamCheekPuff, 0);
@@ -56,6 +58,64 @@ test('a short tap has cooldown, long presses and cancelled pointers are ignored'
   m.cancel();
   m.up(4, 'hair', 2250, false);
   assert.equal(m.busy, false);
+});
+
+test('all rapid taps land without a neutral frame, including opposite cheeks and repeated hair taps', () => {
+  for (const hz of [15, 30, 60]) {
+    const m = new PetInteraction();
+    const zones = ['left', 'right', 'hair', 'hair', 'right', 'left'];
+    let prev = createDefaultParams();
+    const interval = Math.round(hz / 4);
+    for (let i = 0; i < interval * zones.length; i++) {
+      const now = 1000 * i / hz;
+      if (i % interval === 0) {
+        const zone = zones[i / interval];
+        const before = sample(m, now);
+        m.down(1, 0, 0, zone, now - 10);
+        assert.ok(m.up(1, zone, now, false));
+        assert.deepEqual(sample(m, now), before);
+      }
+      const p = sample(m, now);
+      if (i >= interval) assert.ok(p.ParamCheek > .5);
+      for (const key of ['ParamAngleX', 'ParamAngleY', 'ParamAngleZ']) {
+        assert.ok(Math.abs(p[key] - prev[key]) * hz < 45, key + ' at ' + hz);
+      }
+      prev = p;
+    }
+    assert.deepEqual(sample(m, 4000), createDefaultParams());
+    assert.equal(m.busy, false);
+  }
+});
+
+test('one ongoing stroke sustains a smile without replaying speech or preventing a cheek tap', () => {
+  const m = new PetInteraction();
+  let events = 0;
+  for (let i = 0; i < 60; i++) {
+    if (m.stroke(i % 2 ? 60 : 85, true, i * 50)) events++;
+    const p = sample(m, i * 50);
+    if (i > 9) assert.ok(p.ParamMouthForm > .8 && p.ParamAngleY < -5);
+  }
+  assert.equal(events, 1);
+  m.down(1, 0, 0, 'left', 2960);
+  assert.ok(m.up(1, 'left', 3000, false));
+  const mixed = sample(m, 3100);
+  assert.ok(mixed.ParamMouthForm > .25 && mixed.ParamCheekPuff > .4);
+  assert.ok(sample(m, 3200).ParamEyeBallX < -.35);
+});
+
+test('dragging and releasing preserve an ongoing touch and allow a new tap immediately', () => {
+  const m = new PetInteraction();
+  m.down(1, 0, 0, 'hair', 0);
+  m.up(1, 'hair', 50, false);
+  m.down(2, 5, 5, 'left', 300);
+  assert.deepEqual(m.dragOffset(2, 12, 7), { x: 7, y: 2 });
+  const before = sample(m, 325);
+  m.move(7, 2, 325);
+  assert.deepEqual(sample(m, 325), before);
+  m.up(2, 'left', 350, true);
+  m.down(3, 5, 5, 'right', 360);
+  assert.ok(m.up(3, 'right', 380, false));
+  assert.ok(sample(m, 600).ParamCheekPuff > .7);
 });
 
 test('drag releases hair, cord and skirt in order, never a cheek tap', () => {

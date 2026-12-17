@@ -1,6 +1,21 @@
 import type { ParsedRigManifest } from '../characters/types';
 import type { ParamValues, RenderOptions } from '../types/live2d';
 
+// Analytic critically damped spring. Each joint retains its velocity as the
+// target changes, even if a transient falls between two render frames.
+export class Joint {
+  value = 0;
+  velocity = 0;
+
+  follow(target: number, rate: number, dt: number) {
+    const dx = this.value - target;
+    const v = this.velocity + rate * dx;
+    const decay = Math.exp(-dt * rate);
+    this.velocity = (this.velocity - rate * v * dt) * decay;
+    return this.value = target + (dx + v * dt) * decay;
+  }
+}
+
 interface Point { x: number; y: number }
 
 // Match the WebGL aspect-fit transform, in CSS pixels for both DOM and IPC.

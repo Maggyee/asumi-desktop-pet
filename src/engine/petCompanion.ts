@@ -1,3 +1,4 @@
+import { Joint } from './petMotion.ts';
 import type { ParamValues } from '../types/live2d';
 import type { PetCompanionState, WorkPhase } from '../types/petBridge';
 
@@ -17,7 +18,7 @@ export class CompanionMotion {
   private sway = 0;
 
   apply(p: ParamValues, state: PetCompanionState | null, time: number, dt: number,
-    resting: boolean, freeHead: boolean, freeMouth: boolean) {
+    resting: boolean, freeHead: boolean, freeMouth: boolean, working = false) {
     const active = state && state.mood !== '暂停' && freeHead;
     const mood = active ? state.mood : null;
     const happy = mood === '开心';
@@ -30,10 +31,13 @@ export class CompanionMotion {
     const tilt = sleepy ? 4 : relaxed ? -3 : happy ? 2 : 0;
     const warmth = happy ? 0.45 + (state?.bond ?? 0) * 0.002 : bright ? 0.2 : relaxed ? 0.11 : 0;
     const sway = bright ? 2.1 : happy ? 2.6 : relaxed ? 1.2 : sleepy ? 0.8 : 0;
-    this.pitch += ((resting ? pitch : 0) - this.pitch) * blend;
-    this.roll += ((resting ? tilt : 0) - this.roll) * blend;
-    this.sway += ((resting ? sway : 0) - this.sway) * blend;
-    this.warmth += (warmth - this.warmth) * blend;
+    // Ease the resting pose away as a task takes over. Keep its wave in
+    // phase until it disappears, but yield immediately to live tracking.
+    const atRest = resting && !working;
+    this.pitch += ((atRest ? pitch : 0) - this.pitch) * blend;
+    this.roll += ((atRest ? tilt : 0) - this.roll) * blend;
+    this.sway += ((atRest ? sway : 0) - this.sway) * blend;
+    this.warmth += ((working ? 0 : warmth) - this.warmth) * blend;
     if (!active) return;
     const wave = Math.sin(time * (sleepy ? 0.8 : bright ? 2.2 : 1.45)) * this.sway;
     p.ParamAngleY += this.pitch + wave * 0.55;
@@ -119,16 +123,18 @@ export class WorkMotion {
   private phase: WorkPhase = 'idle';
   private elapsed = 0;
   private activeTime = 0;
-  private lean = 0;
-  private pitch = 0;
-  private armL = 0;
-  private armR = 0;
-  private smile = 0;
+  private readonly lean = new Joint();
+  private readonly pitch = new Joint();
+  private bodyLean = 0;
+  private bodyPitch = 0;
+  private readonly armL = new Joint();
+  private readonly armR = new Joint();
+  private readonly smile = new Joint();
   private mouthOpen = 0;
-  private brow = 0;
-  private angle = 0;
-  private asymmetry = 0;
-  private warmth = 0;
+  private readonly brow = new Joint();
+  private readonly angle = new Joint();
+  private readonly asymmetry = new Joint();
+  private readonly warmth = new Joint();
 
   apply(p: ParamValues, phase: WorkPhase, dt: number,
     freeHead: boolean, freeMouth: boolean, allowStretch: boolean) {
@@ -136,7 +142,7 @@ export class WorkMotion {
       this.phase = phase;
       this.elapsed = 0;
     }
-    if (phase === 'idle' && this.elapsed > 1.2) return;
+    if (phase === 'idle' && this.elapsed > 1.6) return;
     this.elapsed += dt;
     const t = this.elapsed;
     const busy = phase === 'thinking' || phase === 'working' || phase === 'background';
@@ -153,48 +159,53 @@ export class WorkMotion {
     const wave = waiting && t < 2.6 ? Math.sin(t * 9) * Math.sin(t * Math.PI / 2.6) : 0;
     const cheer = done && t < 1.6 ? Math.sin(t * Math.PI / 0.8) ** 2 * (1 - t / 2) : 0;
     const swing = work ? Math.sin(this.activeTime * 4.5) : 0;
-    const mix = 1 - Math.exp(-dt * 9);
-    const lean = think ? -3.6 + Math.sin(t * 1.3) * 0.7 : waiting ? 2 + wave * 2 :
+    const lean = think ? -3.6 + Math.sin(this.activeTime * 1.3) * 0.7 : waiting ? 2 + wave * 2 :
       error ? -3 : stopped ? 1.9 : swing * 0.8;
     const pitch = think ? 2.3 : focused ? -2.2 + 0.5 * swing : error ? -2 : stopped ? -2.6 : 4 * cheer;
-    this.lean += (lean - this.lean) * mix;
-    this.pitch += (pitch + stretch * 3 - this.pitch) * mix;
-    this.armL += (stretch * 0.65 + cheer * 0.7 - swing * 0.1 - this.armL) * mix;
-    this.armR += (stretch * 0.65 + cheer * 0.7 + swing * 0.1 +
-      (waiting && t < 2.6 ? 0.45 + wave * 0.45 : 0) - this.armR) * mix;
+    // The expression leads, the head keeps its velocity on a reversal,
+    // and the shoulders settle a little later than the neck.
+    const rate = busy ? 7 : 11;
+    const roll = this.lean.follow(lean, rate, dt);
+    const nod = this.pitch.follow(pitch + stretch * 3, rate, dt);
+    const follow = 1 - Math.exp(-dt * 11);
+    this.bodyLean += (roll - this.bodyLean) * follow;
+    this.bodyPitch += (nod - this.bodyPitch) * follow;
+    this.armL.follow(stretch * 0.65 + cheer * 0.7 - swing * 0.1, 15, dt);
+    this.armR.follow(stretch * 0.65 + cheer * 0.7 + swing * 0.1 +
+      (waiting && t < 2.6 ? 0.45 + wave * 0.45 : 0), 15, dt);
     const form = done ? .65 : waiting ? .12 : error ? -.95 : stopped ? -.7 : think ? -.35 : focused ? -.28 : 0;
-    this.smile += (form - this.smile) * mix;
+    this.smile.follow(form, 11, dt);
     // A single reaction on entry. Don't hold the mouth open while waiting
     // for approval, or snap it shut when a request is answered quickly.
     const accent = done ? .53 : waiting ? .32 : error ? .24 : 0;
     const pulse = accent && t < 1 ? accent * Math.sin(t * Math.PI) ** 2 : 0;
-    this.mouthOpen += (pulse - this.mouthOpen) * (1 - Math.exp(-dt * 18));
+    this.mouthOpen += (Math.max(pulse, stretch * .5) - this.mouthOpen) * (1 - Math.exp(-dt * 18));
     // Separate the expressions without changing eyelid openness or the
     // gaze target. Keep the same easing on entry, interruption and exit.
     const raise = waiting ? .46 : done ? .32 : think ? .19 : error ? .16 : focused ? -.18 : stopped ? -.12 : 0;
-    this.brow += (raise - this.brow) * mix;
-    this.angle += ((error ? -.58 : stopped ? -.24 : focused ? .24 : waiting ? .16 : 0) - this.angle) * mix;
-    this.asymmetry += ((think ? .21 : error ? .11 : 0) - this.asymmetry) * mix;
-    this.warmth += ((done ? .58 : waiting ? .11 : phase === 'background' ? .06 : 0) - this.warmth) * mix;
-    if (phase === 'idle' && t > 1.2) return;
+    this.brow.follow(raise, 11, dt);
+    this.angle.follow(error ? -.58 : stopped ? -.24 : focused ? .24 : waiting ? .16 : 0, 11, dt);
+    this.asymmetry.follow(think ? .21 : error ? .11 : 0, 11, dt);
+    this.warmth.follow(done ? .58 : waiting ? .11 : phase === 'background' ? .06 : 0, 11, dt);
     const limit = (v: number, max: number) => Math.max(-max, Math.min(max, v));
-    p.ParamBodyAngleZ = limit(p.ParamBodyAngleZ + this.lean, 12);
-    p.ParamBodyAngleY = limit(p.ParamBodyAngleY + this.pitch, 10);
-    p.ParamArmL = limit(p.ParamArmL + this.armL, 1);
-    p.ParamArmR = limit(p.ParamArmR + this.armR, 1);
+    p.ParamBodyAngleZ = limit(p.ParamBodyAngleZ + this.bodyLean, 12);
+    p.ParamBodyAngleY = limit(p.ParamBodyAngleY + this.bodyPitch, 10);
+    p.ParamArmL = limit(p.ParamArmL + this.armL.value, 1);
+    p.ParamArmR = limit(p.ParamArmR + this.armR.value, 1);
     if (!freeHead) return;
-    p.ParamAngleY = limit(p.ParamAngleY + this.pitch * 2, 30);
-    p.ParamAngleZ = limit(p.ParamAngleZ + this.lean * 1.8, 30);
-    p.ParamBrowLY = limit(p.ParamBrowLY + this.brow + this.asymmetry, 1);
-    p.ParamBrowRY = limit(p.ParamBrowRY + this.brow - this.asymmetry, 1);
-    p.ParamBrowLAngle = limit(p.ParamBrowLAngle + this.angle, 1);
-    p.ParamBrowRAngle = limit(p.ParamBrowRAngle + this.angle, 1);
-    p.ParamEyeLSmile = Math.max(p.ParamEyeLSmile, this.warmth);
-    p.ParamEyeRSmile = Math.max(p.ParamEyeRSmile, this.warmth);
-    p.ParamCheek = Math.min(1, p.ParamCheek + this.warmth * .43);
+    p.ParamAngleY = limit(p.ParamAngleY + nod * 2, 30);
+    p.ParamAngleZ = limit(p.ParamAngleZ + roll * 1.8, 30);
+    p.ParamBrowLY = limit(p.ParamBrowLY + this.brow.value + this.asymmetry.value, 1);
+    p.ParamBrowRY = limit(p.ParamBrowRY + this.brow.value - this.asymmetry.value, 1);
+    p.ParamBrowLAngle = limit(p.ParamBrowLAngle + this.angle.value, 1);
+    p.ParamBrowRAngle = limit(p.ParamBrowRAngle + this.angle.value, 1);
+    const warmth = this.warmth.value;
+    p.ParamEyeLSmile = Math.max(p.ParamEyeLSmile, warmth);
+    p.ParamEyeRSmile = Math.max(p.ParamEyeRSmile, warmth);
+    p.ParamCheek = Math.min(1, p.ParamCheek + warmth * .43);
     if (freeMouth) {
-      p.ParamMouthForm = limit(p.ParamMouthForm + this.smile, 1);
-      p.ParamMouthOpenY = Math.max(p.ParamMouthOpenY, stretch * 0.5, this.mouthOpen);
+      p.ParamMouthForm = limit(p.ParamMouthForm + this.smile.value, 1);
+      p.ParamMouthOpenY = Math.max(p.ParamMouthOpenY, this.mouthOpen);
     }
   }
 }

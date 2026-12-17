@@ -88,12 +88,12 @@ class WorkTracker {
     this.incomplete = false;
     this.publish();
   }
-  publish(phase = 'idle', text = '') {
+  publish(phase = 'idle', text = '', motion = phase) {
     if (this.quiet) text = '';
-    const key = phase === 'idle' && !text ? '' : phase + text;
+    const key = phase === 'idle' && !text ? '' : phase + '/' + motion + '/' + text;
     if (key === this.last) return;
     this.last = key;
-    this.send({ type: 'work-activity', phase, text });
+    this.send({ type: 'work-activity', phase, text, ...(motion !== phase && { motion }) });
   }
   event(data, now) {
     const { source, event, key } = data || {};
@@ -136,7 +136,9 @@ class WorkTracker {
     for (const [id, job] of this.jobs) {
       if (now - job.at > expiry) { this.finish(id, job, 'timeout', now); continue; }
       const phase = job.phase === 'thinking' && now < job.hold ? 'working' : job.phase;
-      const group = active.get(job.source) || { phase: 'idle', count: 0 };
+      // Keep fast tool labels readable, but let the pose follow events immediately.
+      const group = active.get(job.source) || { phase: 'idle', motion: 'idle', count: 0 };
+      group.motion = higher(group.motion, job.phase);
       group.phase = higher(group.phase, phase);
       group.count++;
       active.set(job.source, group);
@@ -147,14 +149,15 @@ class WorkTracker {
 
     // Give each assistant a stable row. Only the shared motion follows priority.
     const rows = [];
-    let motion = 'idle';
+    let display = 'idle', motion = 'idle';
     const both = Object.keys(names).every(source => active.has(source) || this.notices.has(source));
     for (const [source, name] of Object.entries(names)) {
       const group = active.get(source);
       const notice = this.notices.get(source);
       if (!group && !notice) continue;
       const phase = group?.phase ?? notice.phase;
-      motion = higher(motion, phase);
+      display = higher(display, phase);
+      motion = higher(motion, group?.motion ?? phase);
       const important = notice && (notice.watched || notice.phase === 'error');
       const live = group && (!this.attention || phase === 'waiting');
       if (!live && !important && this.attention) continue;
@@ -164,13 +167,17 @@ class WorkTracker {
       if (group && important) {
         const previous = notice.phase === 'error' ? '另有异常' : '上轮' + labels[notice.phase].replace('本轮', '');
         row = live ? row + ' · ' + previous : name + ' · ' + previous;
-        if (notice.phase === 'error') motion = higher(motion, 'error');
+        if (notice.phase === 'error') {
+          display = higher(display, 'error');
+          motion = higher(motion, 'error');
+        }
       }
       if (!group && !active.size && this.notices.size === 1 && notice.summary) row += '，' + notice.summary;
       rows.push(row);
     }
     // A later successful stop must not turn a failed batch into a celebration.
-    this.publish(motion === 'done' && this.incomplete ? 'idle' : motion, rows.join('\n'));
+    if (display === 'done' && this.incomplete) display = motion = 'idle';
+    this.publish(display, rows.join('\n'), motion);
   }
 }
 module.exports = { WorkTracker };

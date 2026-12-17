@@ -1,22 +1,8 @@
+import { Joint } from './petMotion.ts';
 import type { ParamValues } from '../types/live2d';
 import type { MusicFrame } from '../types/petBridge';
 
 const clamp = (value: number, max = 1) => Math.max(-max, Math.min(max, value));
-
-// Analytic critically damped spring. Each joint retains its velocity as the
-// target changes, even if a transient falls between two render frames.
-class Joint {
-  value = 0;
-  velocity = 0;
-
-  follow(target: number, rate: number, dt: number) {
-    const dx = this.value - target;
-    const v = this.velocity + rate * dx;
-    const decay = Math.exp(-dt * rate);
-    this.velocity = (this.velocity - rate * v * dt) * decay;
-    return this.value = target + (dx + v * dt) * decay;
-  }
-}
 
 export class MusicMotion {
   private updated = -Infinity;

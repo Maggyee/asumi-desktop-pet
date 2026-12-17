@@ -176,6 +176,21 @@ test('day rhythm never closes eyes and yields to face tracking and lip sync', ()
   assert.equal(tracked.ParamMouthForm, base.ParamMouthForm);
 });
 
+test('a new task fades out a resting pose without dropping the head offset in a single frame', () => {
+  const motion = new CompanionMotion();
+  function sample(i, working) {
+    const p = createDefaultParams();
+    motion.apply(p, { mood: '困倦' }, i / 60, 1 / 60, true, true, true, working);
+    return p.ParamAngleY;
+  }
+  let last;
+  for (let i = 0; i < 180; i++) last = sample(i, false);
+  assert.ok(last < -4);
+  assert.ok(Math.abs(sample(180, true) - last) < .4);
+  for (let i = 181; i < 300; i++) last = sample(i, true);
+  assert.ok(Math.abs(last) < .01);
+});
+
 test('time settings are constrained and tray commands follow the current phase', () => {
   assert.equal(prefs.preferences({ focusMinutes: false }).focusMinutes, 25);
   assert.equal(prefs.preferences({ waterMinutes: 9999 }).waterMinutes, 0);

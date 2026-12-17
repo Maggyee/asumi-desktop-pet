@@ -19,7 +19,7 @@ import {
   getCharacterPack,
   resolvePackCopy,
 } from './characters/registry';
-import { petFrameLoop, petFrameRate, workBoost } from './engine/petFrameRate';
+import { petFrameLoop, petFrameRate } from './engine/petFrameRate';
 import { petFraming } from './engine/petFraming';
 import { parseRigManifest } from './characters/parseRig';
 import {
@@ -32,7 +32,8 @@ import {
   type PetPartStateMap,
   type PetSyncState,
 } from './types/petBridge';
-import { applyTuneMotion, ChatMotion, CompanionMotion, WorkMotion, focusBadge } from './engine/petCompanion';
+import { applyTuneMotion, ChatMotion, CompanionMotion, WorkMotion } from './engine/petCompanion';
+import { resolveOverheadDisplay } from './engine/petBubble';
 import { MusicMotion } from './engine/petMusic';
 import { PetInteraction, petRegion } from './engine/petInteraction';
 import { CursorMotion, cursorGaze } from './engine/petMotion';
@@ -169,7 +170,6 @@ export function PetApp() {
   const musicStrength = useRef(0);
   const lastMotionRef = useRef(0);
   const clockRef = useRef<ReturnType<typeof petFrameLoop> | null>(null);
-  const workTransition = useRef(0);
   const companionRef = useRef<PetCompanionState | null>(null);
   const workBadge = useRef<HTMLDivElement | null>(null);
   const workActivity = useRef<Extract<PetMainAction, {type: 'work-activity'}>>({
@@ -177,36 +177,58 @@ export function PetApp() {
   });
   const chatGesture = useRef<'cheer' | 'comfort' | 'nod' | undefined>(undefined);
   const chatPhase = useRef<'idle' | 'thinking' | 'reply' | 'message'>('idle');
+  const chatTextRef = useRef('');
+  const noticeTextRef = useRef('');
   const chatUntil = useRef(0);
   const chatTurn = useRef(0);
   const tune = useRef<{ start: number; beat: number } | null>(null);
   const view = useRef({ ...PET_RENDER_OPTIONS });
   const portraitHeight = useRef<number | undefined>(undefined);
   const fullBody = useRef(false);
-  const showBubble = useCallback((text: string, thinking = false) => {
+  const syncOverheadBubble = useCallback(() => {
+    const display = resolveOverheadDisplay({
+      chatPhase: chatPhase.current,
+      chatText: chatTextRef.current,
+      noticeText: noticeUntil.current ? noticeTextRef.current : '',
+      workPhase: workActivity.current.phase,
+      workText: workActivity.current.text,
+      companion: companionRef.current,
+    });
+    const text = display?.text ?? '';
+    const thinking = Boolean(display?.pulsing);
+    const style = display?.kind ?? 'speech';
     const node = workBadge.current;
     if (node) {
       node.textContent = text;
       node.classList.toggle('thinking', thinking);
+      node.classList.toggle('pill', style === 'pill');
     }
     const rig = rigRef.current;
     const { innerWidth: w, innerHeight: h } = window;
-    if (!rig || !w || !h || !text) return window.petAPI?.bubble?.({ text, thinking });
+    if (!rig || !w || !h || !text) return window.petAPI?.bubble?.({ text, thinking, style });
     const scale = Math.min(w / rig.canvasWidth, h / rig.canvasHeight) * view.current.zoom;
     const [l, r] = [rig.eyeLCenter, rig.eyeRCenter];
+    const centerX = (1 + view.current.panX) / 2 + (l[0] + r[0] - rig.canvasWidth) * scale / (2 * w);
     const face = {
-      x: (1 + view.current.panX) / 2 + (l[0] + r[0] - rig.canvasWidth) * scale / (2*w),
-      y: (1 - view.current.panY) / 2 + (l[1] + r[1] - rig.canvasHeight) * scale / (2*h),
-      radius: Math.max(0.15, Math.abs(l[0]-r[0]) * 1.9 * scale / w),
+      x: centerX,
+      y: (1 - view.current.panY) / 2 + (l[1] + r[1] - rig.canvasHeight) * scale / (2 * h),
+      radius: Math.max(0.15, Math.abs(l[0] - r[0]) * 1.9 * scale / w),
     };
-    window.petAPI?.bubble?.({ text, thinking, face });
+    let minY = rig.canvasHeight;
+    for (const part of rig.parts) {
+      if (part.bounds.y < minY) minY = part.bounds.y;
+    }
+    const crown = {
+      x: centerX,
+      y: (1 - view.current.panY) / 2 + (minY - rig.canvasHeight / 2) * scale / h,
+    };
+    window.petAPI?.bubble?.({ text, thinking, style, face, crown });
   }, []);
   const updateFraming = useCallback(() => {
     Object.assign(view.current, petFraming(rigRef.current, portraitHeight.current, fullBody.current,
       window.innerWidth, window.innerHeight));
-    const badge = workBadge.current;
-    if (badge?.textContent) showBubble(badge.textContent, badge.classList.contains('thinking'));
-  }, [showBubble]);
+    syncOverheadBubble();
+  }, [syncOverheadBubble]);
   useEffect(() => {
     window.addEventListener('resize', updateFraming);
     return () => window.removeEventListener('resize', updateFraming);
@@ -214,7 +236,6 @@ export function PetApp() {
   const touchTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(touchTimer.current), []);
   const lastTap = useRef<{ x: number; y: number; at: number } | null>(null);
-  const companionBadge = useRef<HTMLDivElement | null>(null);
   const noticeUntil = useRef(0);
   const powerSaveRef = useRef(false);
   const showFpsRef = useRef(false);
@@ -228,7 +249,6 @@ export function PetApp() {
     if (next.x === cursorTargetRef.current.x && next.y === cursorTargetRef.current.y) return;
     cursorTargetRef.current = next;
     lastMotionRef.current = performance.now();
-    clockRef.current?.wake();
   }, []);
   const pointerInsidePetRef = useRef<boolean>(false);
   const lastDomPointerExitMsRef = useRef<number>(0);
@@ -258,7 +278,6 @@ export function PetApp() {
         canvasRef.current.style.opacity = '1';
       }
     }
-    clockRef.current?.wake();
   }, []);
   const resizePointer = useRef<number | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -744,28 +763,23 @@ export function PetApp() {
 
     const offAction = api.onMainAction((action: PetMainAction) => {
       if (action.type === 'work-activity') {
-        const boost = workBoost(workActivity.current.phase, action.phase);
-        if (boost) {
-          workTransition.current = performance.now() + boost;
-          clockRef.current?.wake();
-        }
+        const previous = workActivity.current;
         workActivity.current = action;
-        if (chatPhase.current === 'idle') showBubble(action.text, action.phase === 'thinking');
+        if (previous.text !== action.text || previous.phase !== action.phase) {
+          syncOverheadBubble();
+        }
       } else if (action.type === 'music') {
         music.receive(action, performance.now());
-        if (action.energy) clockRef.current?.wake();
       } else if (action.type === 'tune') {
         tune.current = action.beat ? { start: performance.now() + 30, beat: action.beat } : null;
       } else if (action.type === 'chat-pose') {
         chatTurn.current++;
         chatPhase.current = action.phase;
         chatGesture.current = action.gesture;
+        chatTextRef.current = action.text || '';
         chatUntil.current = action.phase === 'thinking' ? Infinity : action.phase === 'idle' ? 0 :
           performance.now() + (action.duration ?? (action.text ? 9000 : 2200));
-        if (action.text) showBubble(action.text);
-        else if (action.phase === 'thinking') showBubble('正在思考', true);
-        else if (action.phase === 'idle') showBubble(workActivity.current.text, workActivity.current.phase === 'thinking');
-        else showBubble('');
+        syncOverheadBubble();
       } else if (action.type === 'badge-anchor') {
         const grip = resizeGripRef.current;
         if (grip) {
@@ -774,15 +788,8 @@ export function PetApp() {
         }
         const work = workBadge.current;
         if (work) {
-          work.style.bottom = (64 + action.inset) + 'px';
           work.style.left = action.x + 'px';
-          work.style.maxWidth = Math.min(360, action.width) + 'px';
-        }
-        const badge = companionBadge.current;
-        if (badge) {
-          badge.style.bottom = (12 + action.inset) + 'px';
-          badge.style.left = action.x + 'px';
-          badge.style.maxWidth = action.width + 'px';
+          work.style.maxWidth = Math.min(260, action.width) + 'px';
         }
       } else if (action.type === 'companion') {
         const s = action.state;
@@ -796,17 +803,16 @@ export function PetApp() {
             agentDriverRef.current?.resetPetMotion();
           }
         }
-        const badge = companionBadge.current;
-        if (badge) {
-          if (s.hold || (prev?.phase !== 'idle' && s.phase === 'idle')) noticeUntil.current = 0;
-          if (s.notice && !s.hold) {
-            badge.textContent = s.notice;
-            noticeUntil.current = performance.now() + 6500;
-          }
-          if (!noticeUntil.current) badge.textContent = focusBadge(s);
+        if (s.hold || (prev?.phase !== 'idle' && s.phase === 'idle')) {
+          noticeUntil.current = 0;
+          noticeTextRef.current = '';
         }
+        if (s.notice && !s.hold) {
+          noticeTextRef.current = s.notice;
+          noticeUntil.current = performance.now() + 6500;
+        }
+        syncOverheadBubble();
       } else if (action.type === 'agent') {
-        clockRef.current?.wake();
         const cmd = action.command;
         if (cmd.kind !== 'stop' && (!visibleRef.current || isDraggingRef.current || resizePointer.current !== null || !rigRef.current)) {
           api.agentEvent(cmd.requestId, 'interrupted');
@@ -902,6 +908,7 @@ export function PetApp() {
     music,
     setGhostFade,
     showPetToast,
+    syncOverheadBubble,
     startPetAudio,
     startPetWebcam,
     stopPetAudio,
@@ -911,10 +918,7 @@ export function PetApp() {
 
   // One simulation clock for the desktop and the Wayland overlay.
   useEffect(() => {
-    let lastRate = 0;
-    let lastTime = performance.now();
     let telemetryAccum = 0;
-    let nextFrame = 0;
     let statsStart = 0;
     let lastCaptured = 0;
     let lastProcessed = 0;
@@ -925,10 +929,11 @@ export function PetApp() {
     const chatMotion = new ChatMotion();
     const workMotion = new WorkMotion();
     const working = createDefaultParams();
+    const inputPose = createDefaultParams();
     let lastFace: Partial<ParamValues> | null = null;
     let faceWeight = 0;
 
-    const renderFrame = (now: number) => {
+    const renderFrame = (now: number, dt: number) => {
       if (!visibleRef.current || companionRef.current?.motionPaused) return;
       if (webcamActiveRef.current && !trackerRef.current.isRunning() && !webcamStartPromiseRef.current) {
         webcamActiveRef.current = false;
@@ -937,32 +942,18 @@ export function PetApp() {
       }
       if (chatUntil.current && now >= chatUntil.current) {
         chatPhase.current = 'idle';
+        chatTextRef.current = '';
         chatUntil.current = 0;
-        showBubble(workActivity.current.text, workActivity.current.phase === 'thinking');
+        syncOverheadBubble();
       }
       const companion = companionRef.current;
       if (noticeUntil.current && now >= noticeUntil.current) {
         noticeUntil.current = 0;
-        if (companionBadge.current) companionBadge.current.textContent = companion ? focusBadge(companion) : '';
+        noticeTextRef.current = '';
+        syncOverheadBubble();
       }
       const mode = trackingModeRef.current;
       const automaticMotion = mode !== 'manual' && mode !== 'demo';
-      const active = interaction.busy || isDraggingRef.current || resizePointer.current !== null || trackerRef.current.isRunning() || audioActiveRef.current ||
-        (automaticMotion && (music.active || !!tune.current)) ||
-        mode === 'demo' || targetParamsRef.current ||
-        now - lastMotionRef.current < 1400 || agentDriverRef.current?.isActive() ||
-        (remoteFrameRef.current && Date.now() - remoteFrameRef.current.ts < 300);
-      const workMoving = now < workTransition.current || chatPhase.current !== 'idle';
-      const layerMirror = Boolean(companion?.overlay || clickThroughLockedRef.current);
-      const fps = petFrameRate(layerMirror, powerSaveRef.current, !!active,
-        now - lastMotionRef.current, physicsRef.current.blinkingSoon, workMoving);
-      const period = 1000 / fps;
-      if (fps > lastRate) nextFrame = Math.min(nextFrame, lastTime + period);
-      lastRate = fps;
-      if (now + 0.8 < nextFrame) return;
-      nextFrame = (now - nextFrame >= period ? now : nextFrame) + period;
-      const dt = Math.max(.001, Math.min((now - lastTime) / 1000, .12));
-      lastTime = now;
 
       if (targetParamsRef.current) {
         const alpha = 1 - Math.exp(-11 * dt);
@@ -1051,30 +1042,37 @@ export function PetApp() {
       }
 
       const freeHead = !faceApplied && !faceWeight && automaticMotion;
-      const natural = freeHead && idleMotion.current && !agentDriverRef.current?.isActive();
-      companionMotion.apply(working, companion, now / 1000, dt, now - lastMotionRef.current > 2200 && !interaction.busy,
-        natural && chatPhase.current === 'idle' && workActivity.current.phase === 'idle', !audioActiveRef.current);
-      if (!interaction.busy && !agentDriverRef.current?.isActive()) {
-        if (chatPhase.current === 'idle' && !companion?.motionPaused) {
-          workMotion.apply(working, workActivity.current.phase, dt, freeHead, !audioActiveRef.current, idleMotion.current);
-        }
-        chatMotion.apply(working, chatPhase.current, now / 1000, dt, freeHead, freeHead && !audioActiveRef.current, chatGesture.current, chatTurn.current);
-        if (tune.current && !companion?.motionPaused) {
+      const agentActive = agentDriverRef.current?.isActive();
+      const chatActive = chatPhase.current !== 'idle';
+      const workPhase = workActivity.current.motion ?? workActivity.current.phase;
+      const natural = freeHead && idleMotion.current && !agentActive;
+      // Run the underlying gestures even while touched. Only their visible
+      // contribution changes, so a new tap cannot pause or restart a gesture.
+      const base = interaction.busy ? Object.assign(inputPose, working) : undefined;
+      companionMotion.apply(working, companion, now / 1000, dt, now - lastMotionRef.current > 2200,
+        natural, !audioActiveRef.current, workPhase !== 'idle' || chatActive);
+      if (!agentActive && !companion?.motionPaused) {
+        workMotion.apply(working, chatActive ? 'idle' : workPhase, dt, freeHead, !audioActiveRef.current,
+          idleMotion.current);
+        chatMotion.apply(working, chatPhase.current, now / 1000, dt, freeHead, freeHead && !audioActiveRef.current,
+          chatGesture.current, chatTurn.current);
+        if (tune.current) {
           const elapsed = (now - tune.current.start) / 1000;
           if (elapsed >= 15 * tune.current.beat + 1.51) tune.current = null;
           else applyTuneMotion(working, elapsed, tune.current.beat, freeHead);
         }
       }
+      const touch = interaction.apply(working, now, freeHead, freeHead && !audioActiveRef.current,
+        touchStrength.current, base);
       let musicPose;
       if (automaticMotion) {
-        const direct = interaction.busy || agentDriverRef.current?.isActive() || tune.current || companion?.motionPaused;
-        const occupied = chatPhase.current !== 'idle' || workActivity.current.phase !== 'idle' || companion?.phase === 'focus';
+        const direct = isDraggingRef.current || agentActive || tune.current || companion?.motionPaused;
+        const occupied = chatActive || workPhase !== 'idle' || companion?.phase === 'focus';
         // Blend out under a direct action. Keep only a subdued torso rhythm
         // during chat and work. Never animate tracked eyes, lips or head.
-        const gain = direct ? 0 : occupied ? .32 : 1;
+        const gain = direct ? 0 : (occupied ? .32 : 1) * (1 - touch);
         musicPose = music.apply(working, now, dt, freeHead, gain * musicStrength.current, occupied ? 0 : 1);
       }
-      interaction.apply(working, now, freeHead, freeHead && !audioActiveRef.current, touchStrength.current);
 
       // 3. Pet-side microphone audio lip-sync
       if (audioActiveRef.current) {
@@ -1166,19 +1164,14 @@ export function PetApp() {
       }
     };
 
-    const loop = petFrameLoop(now => {
-      renderFrame(now);
-      return nextFrame - performance.now();
-    }, () => {
-      lastTime = performance.now() - 1000 / 60;
-      lastRate = nextFrame = statsStart = rendered = 0;
-    });
+    const loop = petFrameLoop(
+      () => petFrameRate(Boolean(companionRef.current?.overlay || clickThroughLockedRef.current), powerSaveRef.current),
+      renderFrame,
+      () => { statsStart = rendered = 0; },
+    );
     clockRef.current = loop;
     // Wayland can suspend animation frames for a fully occluded toplevel.
-    const tick = () => {
-      const now = performance.now();
-      if (now - lastTime >= 29) renderFrame(now);
-    };
+    const tick = () => loop.overlayTick(performance.now());
     window.addEventListener('pet-overlay-tick', tick);
     loop.run(visibleRef.current && !companionRef.current?.motionPaused);
     return () => {
@@ -1186,7 +1179,7 @@ export function PetApp() {
       clockRef.current = null;
       window.removeEventListener('pet-overlay-tick', tick);
     };
-  }, [interaction, music, showBubble, showPetToast, stopPetWebcam]);
+  }, [interaction, music, syncOverheadBubble, showPetToast, stopPetWebcam]);
 
   const regionAt = (x: number, y: number) => {
     const renderer = rendererRef.current;
@@ -1210,7 +1203,6 @@ export function PetApp() {
 
     if (clickThroughLockedRef.current || !overChar) return;
     if (interaction.pressed || resizePointer.current !== null) return;
-    clockRef.current?.wake();
     interaction.down(e.pointerId, e.clientX, e.clientY, regionAt(e.clientX, e.clientY), performance.now());
     e.currentTarget.setPointerCapture(e.pointerId);
   };
@@ -1278,17 +1270,19 @@ export function PetApp() {
     const dragged = isDraggingRef.current;
     const tap = !dragged && !interaction.dragOffset(e.pointerId, e.clientX, e.clientY)
       && rendererRef.current?.isOpaqueAtClientPoint(e.clientX, e.clientY, 12);
-    const zone = tap ? regionAt(e.clientX, e.clientY) : 'body';
-    const reacted = interaction.up(e.pointerId, zone, performance.now(), dragged);
+    const zone = tap && touchStrength.current ? regionAt(e.clientX, e.clientY) : 'body';
     const prev = lastTap.current;
     const at = performance.now();
+    const doubleTap = tap && prev && at - prev.at <= 400 && Math.hypot(e.clientX - prev.x, e.clientY - prev.y) <= 8;
+    const reacted = interaction.up(e.pointerId, doubleTap ? 'body' : zone, at, dragged);
     lastTap.current = tap ? { x: e.clientX, y: e.clientY, at } : null;
-    if (tap && prev && at - prev.at <= 400 && Math.hypot(e.clientX - prev.x, e.clientY - prev.y) <= 8) {
+    if (doubleTap) {
       lastTap.current = null;
       window.clearTimeout(touchTimer.current);
       window.petAPI?.openQuick();
     } else if (reacted && zone !== 'body' && touchStrength.current) {
-      // Let the short double-click window pass before speaking.
+      // The reaction is immediate. Only the most recent tap can speak.
+      window.clearTimeout(touchTimer.current);
       touchTimer.current = window.setTimeout(() => window.petAPI?.touch(zone), 410);
     }
     if (dragged) {
@@ -1377,23 +1371,24 @@ export function PetApp() {
         }
         [data-native-bubble] .pet-bubble { display: none }
         .pet-bubble { white-space: pre-line }
-        .pet-bubble:not(:empty)::after {
-          content: ''; position: absolute; top: -6px; right: 26px;
-          width: 12px; height: 12px; background: #29292f; transform: rotate(45deg);
+        .pet-bubble:not(.pill):not(:empty)::after {
+          content: ''; position: absolute; bottom: -5px; left: 50%; margin-left: -5px;
+          width: 10px; height: 10px; background: #29292f; transform: rotate(45deg);
         }
-        .pet-bubble.thinking:not(:empty)::before { content: '•••'; float: right; margin-left: 6px; color: #bcc3ff }
+        .pet-bubble.pill {
+          border-radius: 9999px; padding: 4px 12px; font-size: 12px;
+          background: rgba(30, 32, 42, 0.88); border: 1px solid rgba(199, 204, 250, 0.32);
+        }
+        .pet-bubble.thinking:not(.pill):not(:empty)::before { content: '•••'; float: right; margin-left: 6px; color: #bcc3ff }
       `}</style>
       <div ref={workBadge} role="status"
-        className="pet-bubble empty:hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-20 rounded-2xl bg-[#29292f]/95 px-4 py-2 text-sm leading-relaxed text-[#e4e1e9] pointer-events-none shadow-md"
-        style={{ width: 'max-content', maxWidth: '92%', overflowWrap: 'anywhere' }} />
-      <div ref={companionBadge} hidden={!!badgeText}
-        className="empty:hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-20 rounded-2xl bg-[#29292f]/90 px-3 py-1.5 text-xs font-medium text-[#e4e1e9] tabular-nums pointer-events-none shadow-md"
-        style={{ width: 'max-content', maxWidth: '94%', textAlign: 'center' }} />
+        className="pet-bubble empty:hidden fixed top-2 left-1/2 -translate-x-1/2 z-20 rounded-2xl bg-[#29292f]/95 px-3.5 py-2 text-[13px] leading-snug text-[#e4e1e9] tabular-nums pointer-events-none shadow-md"
+        style={{ width: 'max-content', maxWidth: '88%', overflowWrap: 'anywhere' }} />
 
       {/* Minimal non-interactive status badge (Ctrl-unlock readiness or 1.5s toast) */}
       {badgeText && (
         <div
-          className="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 px-3 py-1 rounded-full text-[11px] font-medium whitespace-nowrap pointer-events-none shadow-md"
+          className="fixed top-2 left-1/2 -translate-x-1/2 z-30 px-3 py-1 rounded-full text-[11px] font-medium whitespace-nowrap pointer-events-none shadow-md"
           style={{
             background: 'rgba(15, 23, 42, 0.78)',
             color: '#f8fafc',

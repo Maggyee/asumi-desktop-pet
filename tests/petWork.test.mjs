@@ -6,6 +6,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import work from '../electron/petWork.cjs';
 import prefs from '../electron/petPreferences.cjs';
+import { PetInteraction } from '../src/engine/petInteraction.ts';
 import { WorkMotion } from '../src/engine/petCompanion.ts';
 import { createDefaultParams } from '../src/types/live2d.ts';
 
@@ -47,6 +48,7 @@ test('automatic work validates metadata, avoids duplicate updates and times out 
   send('tool', 120);
   send('after', 135);
   assert.equal(last().phase, 'working');
+  assert.equal(last().motion, 'thinking');
   tracker.tick(1400);
   assert.equal(last().phase, 'thinking');
   tracker.tick(601000);
@@ -98,7 +100,9 @@ test('both assistants have stable rows and only the last completion triggers cel
   send('think', 20, 'agy');
   send('after', 30);
   send('think', 35, 'agy');
-  assert.equal(frames.length, count);
+  assert.equal(frames.length, count + 1);
+  assert.equal(last().text, frames[count - 1].text);
+  assert.equal(last().motion, 'thinking');
   send('background', 40, 'agy');
   send('stop', 50);
   assert.equal(last().phase, 'background');
@@ -146,6 +150,89 @@ test('no false celebration when an error expires or the other job times out', ()
   send('think', 608000);
   send('stop', 610000);
   assert.equal(last().phase, 'done');
+});
+
+function pose(motion, phase, dt = 1 / 60) {
+  const p = createDefaultParams();
+  motion.apply(p, phase, dt, true, true, true);
+  return p;
+}
+
+test('progress changes lead with the expression, then the head, then the shoulders', () => {
+  for (const hz of [15, 30, 60]) {
+    const motion = new WorkMotion();
+    const step = phase => pose(motion, phase, 1 / hz);
+    let p;
+    for (let i = 0; i < 2 * hz; i++) p = step('thinking');
+    assert.ok(p.ParamAngleY > 4);
+    for (const phase of ['working', 'thinking', 'working']) {
+      const start = p;
+      let maxSpeed = 0;
+      for (let i = 1; i <= 2 * hz; ++i) {
+        const prev = p;
+        p = step(phase);
+        maxSpeed = Math.max(maxSpeed, Math.abs(p.ParamAngleY - prev.ParamAngleY) * hz);
+        if (i === Math.round(.3 * hz)) {
+          const brow = Math.abs(p.ParamBrowLY - start.ParamBrowLY) / .58;
+          const head = Math.abs(p.ParamAngleY - start.ParamAngleY) / 9;
+          const body = Math.abs(p.ParamBodyAngleY - start.ParamBodyAngleY) / 4.5;
+          assert.ok(brow > head && head > body && body > 0);
+        }
+      }
+      assert.ok(maxSpeed < 28, hz + ' Hz, ' + phase + ' peak ' + maxSpeed);
+      assert.ok(phase === 'working' ? p.ParamAngleY < -3 : p.ParamAngleY > 4);
+    }
+  }
+});
+
+test('work poses respond from the next frame and keep their velocity through quick reversals', () => {
+  for (const phase of ['working', 'background', 'waiting', 'error', 'done', 'interrupted', 'idle']) {
+    const actual = new WorkMotion(), reference = new WorkMotion();
+    for (let i = 0; i < 15; i++) {
+      pose(actual, 'thinking');
+      pose(reference, 'thinking');
+    }
+    const switched = pose(actual, phase);
+    const same = pose(reference, 'thinking');
+    assert.notDeepEqual(switched, same, phase);
+    assert.ok(Math.abs(switched.ParamAngleY - same.ParamAngleY) < .15);
+  }
+  const m = new WorkMotion();
+  let last = pose(m, 'thinking'), velocity = 0;
+  for (let i = 1; i <= 180; i++) {
+    const next = pose(m, i % 14 < 7 ? 'working' : 'thinking');
+    const d = next.ParamAngleY - last.ParamAngleY;
+    assert.ok(Math.abs(d) < .45 && Math.abs(d - velocity) < .15);
+    velocity = d;
+    last = next;
+  }
+});
+
+test('touch blends over a running gesture, keeping cursor input and the original timeline', () => {
+  const m = new WorkMotion(), touch = new PetInteraction();
+  const base = { ...createDefaultParams(), ParamAngleX: 8, ParamEyeBallX: .45 };
+  for (let i = 0; i < 180; i++) {
+    const now = i * 1000 / 60;
+    if (i === 20) {
+      touch.down(1, 0, 0, 'hair', now - 25);
+      assert.ok(touch.up(1, 'hair', now, false));
+    }
+    const p = { ...base };
+    m.apply(p, 'waiting', 1 / 60, true, true, true);
+    const expected = { ...p };
+    const weight = touch.apply(p, now, true, true, 1, base);
+    assert.equal(p.ParamAngleX, 8);
+    assert.equal(p.ParamEyeBallX, .45);
+    if (i === 20) assert.deepEqual(p, expected);
+    if (i === 38) {
+      assert.ok(weight > .8);
+      assert.ok(Math.abs(p.ParamBrowLAngle) < .2 * expected.ParamBrowLAngle);
+    }
+    if (i > 115) {
+      assert.deepEqual(p, expected);
+      assert.ok(p.ParamMouthOpenY < .001);
+    }
+  }
 });
 
 test('wave and stretch protect active head, eyelid and microphone inputs', () => {

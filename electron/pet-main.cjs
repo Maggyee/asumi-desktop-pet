@@ -215,6 +215,9 @@ let lastCtrlUnlockArmed = false;
 
 let dragState = null;
 let resizeState = null;
+let contextMenuOpen = false;
+let cursorOverBubble = false;
+let lastLayerState = { full: false, sameSpace: true, petFocused: false };
 
 const trayState = {
   visible: true,
@@ -376,11 +379,12 @@ function openSettings(page, note) {
   });
   settingsWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   settingsWindow.webContents.on('will-navigate', event => event.preventDefault());
-  settingsWindow.once('ready-to-show', () => { settingsWindow?.show(); refreshNiri?.(); });
+  settingsWindow.once('ready-to-show', () => { settingsWindow?.show(); syncWaylandLayer(); refreshNiri?.(); });
   settingsWindow.on('closed', () => {
     positionSettings = false;
     pendingNote = undefined;
     settingsWindow = null;
+    syncWaylandLayer();
     store.flush();
     if (win && !win.isDestroyed()) rebuildTrayMenu();
   });
@@ -693,14 +697,20 @@ function applyPassthrough(passthrough, rendererCtrlArmed = false) {
   setWindowIgnoreMouseEvents(next.passthrough, next.forward);
 }
 
-function syncWaylandLayer(full = performance.now() - fullscreenAt < 2400, sameSpace = true, petFocused = false) {
+function syncWaylandLayer(full, sameSpace, petFocused) {
   if (!layer) return;
+  if (typeof full === 'boolean') lastLayerState.full = full;
+  if (typeof sameSpace === 'boolean') lastLayerState.sameSpace = sameSpace;
+  if (typeof petFocused === 'boolean') lastLayerState.petFocused = petFocused;
+  const f = lastLayerState.full;
   const active = !suspended.size && trayState.visible && !isQuitting;
   const passthroughLayer = Boolean(trayState.clickThroughLocked && layer.supported);
-  const game = (full && trayState.gameOverlay) || (!full && passthroughLayer);
+  const fullOverlay = Boolean(f && trayState.gameOverlay);
+  const game = fullOverlay || (!f && passthroughLayer);
+  const popupBusy = Boolean(contextMenuOpen || cursorOverBubble || quickPanel?.window || settingsWindow || chat?.window);
   layer.update(active && niriPetBox ? {
-    game, fps: trayState.powerSave ? 15 : 30, box: niriPetBox, display: screen.getPrimaryDisplay().size,
-    speech: !trayState.companion.quiet && (full ? (full && trayState.gameOverlay) : !!sameSpace || !!petFocused || passthroughLayer),
+    game, overlayBubble: fullOverlay, fps: trayState.powerSave ? 15 : 30, box: niriPetBox, display: screen.getPrimaryDisplay().size,
+    speech: !popupBusy && !trayState.companion.quiet && (f ? fullOverlay : lastLayerState.sameSpace || lastLayerState.petFocused || passthroughLayer),
   } : null);
 }
 
@@ -934,15 +944,13 @@ function startCursorPolling() {
 
     let lastSentX = NaN;
     let lastSentY = NaN;
-    let lastMove = performance.now();
     const pollCursor = () => {
       if (!win || win.isDestroyed() || win.webContents.isDestroyed()) return;
-      // The evdev device is drained by getPosition. Back off at rest
-      // without losing the first movement outside the pet.
+      // getPosition drains evdev, so keep sampling at the same interval
+      // even before the first movement after a long pause.
       const paused = !trayState.visible || trayState.companion.motionPaused;
       const active = evdevWatcher?.isActive();
-      const idle = performance.now() - lastMove;
-      cursorTimer = setTimeout(pollCursor, paused || !active ? 400 : idle > 3000 ? 48 : idle > 600 ? 28 : 16);
+      cursorTimer = setTimeout(pollCursor, paused || !active ? 400 : 16);
       if (paused) return;
       const box = niriPetBox;
       if (active) {
@@ -950,9 +958,17 @@ function startCursorPolling() {
         const localX = pos.x - box.x;
         const localY = pos.y - box.y;
         if (Math.abs(localX - lastSentX) < 0.25 && Math.abs(localY - lastSentY) < 0.25) return;
-        lastMove = performance.now();
         lastSentX = localX;
         lastSentY = localY;
+        const overHeadZone = Boolean(
+          layer?.speaking &&
+          pos.x >= box.x + box.w * 0.1 && pos.x <= box.x + box.w * 0.9 &&
+          pos.y >= box.y - 72 && pos.y <= box.y + 42
+        );
+        if (overHeadZone !== cursorOverBubble) {
+          cursorOverBubble = overHeadZone;
+          syncWaylandLayer();
+        }
         const insideBounds = localX >= 0 && localY >= 0 && localX < box.w && localY < box.h;
         win.webContents.send('pet:cursor-tick', {
           estimated: true,
@@ -1215,6 +1231,7 @@ function setupIpc() {
         !trayState.visible || trayState.companion.quiet) return;
     if (trayState.doubleClickChat) openChat(true);
     else quickPanel?.toggle();
+    syncWaylandLayer();
   });
   ipcMain.on('pet:agent-event', (event, requestId, status) => {
     if (event.sender === win?.webContents) agent?.complete(requestId, status);
@@ -1350,8 +1367,16 @@ function setupIpc() {
   ipcMain.on('pet:show-context-menu', () => {
     if (!win || win.isDestroyed()) return;
     stopGestureLoop(false);
+    contextMenuOpen = true;
+    syncWaylandLayer();
     const menu = buildPetContextMenu();
-    menu.popup({ window: win });
+    menu.popup({
+      window: win,
+      callback: () => {
+        contextMenuOpen = false;
+        syncWaylandLayer();
+      },
+    });
   });
 
   ipcMain.on('pet:close', () => {
@@ -1557,6 +1582,7 @@ app.whenReady().then(async () => {
       state: trayState, quick, work, enabled: () => !!agent, enable: changeWorkLink,
       preference: changePreferences, timer: updateCompanion, select: selectOutfit,
       lock: setClickThroughLocked, settings: () => openSettings(),
+      onToggle: () => syncWaylandLayer(),
       panelArguments, reposition: () => refreshNiri?.(), bounds: () => win?.getBounds(),
     });
     chat = createChatWindow({

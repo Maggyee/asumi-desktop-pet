@@ -39,6 +39,17 @@ function bubblePoint(box, display, face) {
   };
 }
 
+function overheadPoint(box, display, crown) {
+  const cx = box.x + box.w * (crown?.x ?? 0.5);
+  const topY = box.y + box.h * (crown?.y ?? 0.04);
+  const above = topY >= 56;
+  return {
+    x: clamp(cx, display.width),
+    y: clamp(topY - 10, display.height),
+    above,
+  };
+}
+
 function header(type, x = 0, y = 0, w = 0, h = 0, flags = 0, length = 0) {
   const buf = Buffer.alloc(28);
   [type, x, y, w, h, flags, length].forEach((n, i) => buf.writeUInt32LE(n, i * 4));
@@ -113,14 +124,21 @@ function createLayer(send) {
         timer = setInterval(request, 1000 / (scene.fps || 30));
       }
     }
-    const point = text && bubblePoint(scene.box, scene.display, bubble.face);
-    const signature = text && JSON.stringify([text, point, scene.display, bubble.thinking]);
+    const overhead = text && bubble.crown ? overheadPoint(scene.box, scene.display, bubble.crown) : null;
+    const useAbove = Boolean(overhead && (overhead.above || bubble.style === 'pill'));
+    const point = text ? (useAbove ? overhead : bubblePoint(scene.box, scene.display, bubble.face)) : null;
+    const overlayBubble = Boolean(scene?.overlayBubble);
+    const signature = text && JSON.stringify([text, point, useAbove, bubble.style, overlayBubble, scene.display, bubble.thinking]);
     if (signature === lastBubble) return;
     lastBubble = signature;
     if (!text) child.stdin.write(header(2));
     else {
       const bytes = Buffer.from(text);
-      const flags = (point.left ? 1 : 0) | (bubble.thinking ? 2 : 0);
+      const flags = (!useAbove && point.left ? 1 : 0) |
+        (bubble.thinking ? 2 : 0) |
+        (useAbove ? 4 : 0) |
+        (bubble.style === 'pill' ? 8 : 0) |
+        (overlayBubble ? 16 : 0);
       child.stdin.write(Buffer.concat([header(2, point.x, point.y, scene.display.width,
         scene.display.height, flags, bytes.length), bytes]));
     }
@@ -131,8 +149,12 @@ function createLayer(send) {
       if (typeof data?.text !== 'string' || data.text.length > 320) return;
       const face = data.face;
       const sane = face && [face.x, face.y, face.radius].every(n => Number.isFinite(n) && n > 0 && n < 1);
-      bubble = { text: data.text.replaceAll('\0', ''), thinking: data.thinking === true,
-        face: sane ? face : null };
+      const crown = data.crown;
+      const saneCrown = crown && Number.isFinite(crown.x) && Number.isFinite(crown.y) &&
+        crown.x > -0.5 && crown.x < 1.5 && crown.y > -0.5 && crown.y < 1.5;
+      const style = data.style === 'pill' ? 'pill' : 'speech';
+      bubble = { text: data.text.replaceAll('\0', ''), thinking: data.thinking === true, style,
+        face: sane ? face : null, crown: saneCrown ? crown : null };
       sync();
     },
     frame(id, bytes) {
@@ -150,4 +172,4 @@ function createLayer(send) {
     stop,
   };
 }
-module.exports = { createLayer, gameBox, bubblePoint };
+module.exports = { createLayer, gameBox, bubblePoint, overheadPoint };

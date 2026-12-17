@@ -4,6 +4,7 @@ import layer from '../electron/petLayer.cjs';
 import companion from '../electron/petCompanion.cjs';
 import menu from '../electron/petMenu.cjs';
 import prefs from '../electron/petPreferences.cjs';
+import { resolveOverheadDisplay, formatWorkDisplay } from '../src/engine/petBubble.ts';
 
 const display = { width: 1706, height: 1066 };
 
@@ -85,4 +86,39 @@ test('quiet fullscreen keeps motion live only on a visible overlay and pauses re
   env.fullscreen = false;
   assert.equal(tick().motionPaused, false);
   assert.equal(tick().quiet, false);
+});
+
+test('overheadPoint centers above crown when space exists and falls back near top monitor edge', () => {
+  const high = layer.overheadPoint({ x: 1224, y: 457, w: 612, h: 1019 }, display, { x: 0.5, y: 0.04 });
+  assert.equal(high.above, true);
+  assert.equal(high.x, 1530);
+  assert.ok(high.y > 460 && high.y < 500);
+  const clippedTop = layer.overheadPoint({ x: 600, y: 0, w: 400, h: 600 }, display, { x: 0.5, y: 0.04 });
+  assert.equal(clippedTop.above, false);
+});
+
+test('overhead display separates ambient status pills from natural speech alerts', () => {
+  const pill = resolveOverheadDisplay({
+    chatPhase: 'idle', chatText: '', noticeText: '',
+    workPhase: 'thinking', workText: 'Codex · 正在思考',
+    companion: { phase: 'focus', paused: false, seconds: 1452, hold: '' },
+  });
+  assert.deepEqual(pill, { kind: 'pill', text: 'Codex 思考中 · 专注 24:12', pulsing: true });
+
+  const waiting = formatWorkDisplay('waiting', 'Codex  🔵 等你确认\nAGY  🟣 正在思考');
+  assert.deepEqual(waiting, { kind: 'speech', text: 'Codex 在等你确认哦', pulsing: false });
+
+  const speech = resolveOverheadDisplay({
+    chatPhase: 'reply', chatText: '呀，猫耳歪掉了……帮我扶一下嘛。', noticeText: '',
+    workPhase: 'working', workText: 'AGY · 正在处理',
+    companion: { phase: 'focus', paused: false, seconds: 600, hold: '' },
+  });
+  assert.deepEqual(speech, { kind: 'speech', text: '呀，猫耳歪掉了……帮我扶一下嘛。', pulsing: false });
+
+  const empty = resolveOverheadDisplay({
+    chatPhase: 'idle', chatText: '', noticeText: '',
+    workPhase: 'idle', workText: '',
+    companion: { phase: 'idle', paused: false, seconds: 0, hold: '' },
+  });
+  assert.equal(empty, null);
 });
